@@ -1,9 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Container, Spinner } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
+
+const messageForStatus = (status) => {
+  switch (status) {
+    case 409:
+      return { message: 'This order has already been paid.', success: true };
+    case 403:
+      return { message: 'This order does not belong to your account.', success: false };
+    case 400:
+      return { message: 'The payment amount does not match the order. No money was charged.', success: false };
+    case 402:
+      return { message: 'The payment was not approved by PayPal.', success: false };
+    case 404:
+      return { message: 'Order not found.', success: false };
+    case 401:
+      return { message: 'Session expired. Please log in again.', success: false };
+    default:
+      return { message: 'Error during payment execution.', success: false };
+  }
+};
 
 const SuccessPage = () => {
   const [paymentStatus, setPaymentStatus] = useState(null);
@@ -11,32 +30,40 @@ const SuccessPage = () => {
   const location = useLocation();
   const { authToken } = useAuth();
   const navigate = useNavigate();
+  const alreadySent = useRef(false);
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
     const paymentId = query.get('paymentId');
     const payerId = query.get('PayerID');
 
-    if (paymentId && payerId) {
-      axios
-        .get(`https://servercorporation.pagekite.me/api/purchases/PayPal/success?paymentId=${paymentId}&PayerID=${payerId}`, {
-          headers: {
-            'Authorization': `Bearer ${authToken}`,
-          },
-        })
-        .then(() => {
-          setPaymentStatus({ message: 'Payment completed successfully!', success: true });
-        })
-        .catch(() => {
-          setPaymentStatus({ message: 'Error during payment execution', success: false });
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
-    } else {
+    if (!paymentId || !payerId) {
       setPaymentStatus({ message: 'No payment found.', success: false });
       setIsLoading(false);
+      return;
     }
+    
+    if (!authToken || alreadySent.current) {
+      return;
+    }
+    alreadySent.current = true;
+
+    axios
+      .get('https://servercorporation.pagekite.me/api/purchases/PayPal/success', {
+        params: { paymentId, PayerID: payerId },
+        headers: {
+          'Authorization': `Bearer ${authToken}`,
+        },
+      })
+      .then(() => {
+        setPaymentStatus({ message: 'Payment completed successfully!', success: true });
+      })
+      .catch((error) => {
+        setPaymentStatus(messageForStatus(error.response?.status));
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, [location, authToken]);
 
   const handleGoToOrders = () => {

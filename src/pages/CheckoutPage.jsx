@@ -10,6 +10,7 @@ const CheckoutPage = () => {
     const [loading, setLoading] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
     const [showToast, setShowToast] = useState(false);
+    const [toastVariant, setToastVariant] = useState('success');
     const [loadingCart, setLoadingCart] = useState(true);
     const amount = cart.reduce((total, item) => total + item.price * item.quantity, 0);
     const description = cart.map(item => item.name).join(', ') || 'No product';
@@ -32,6 +33,7 @@ const CheckoutPage = () => {
                 })
                 .catch(() => {
                     setToastMessage('Error loading the cart.');
+                    setToastVariant('danger');
                     setShowToast(true);
                     setLoadingCart(false);
                 });
@@ -44,31 +46,37 @@ const CheckoutPage = () => {
         loadCart();
     }, [loadCart]);
 
+    const showError = (message) => {
+        setToastMessage(message);
+        setToastVariant('danger');
+        setShowToast(true);
+    };
+
     const handlePayment = async () => {
         if (cart.length === 0) {
-            setToastMessage('The cart is empty.');
-            setShowToast(true);
+            showError('The cart is empty.');
             return;
         }
 
         setLoading(true);
         setToastMessage('');
         try {
-            const response = await axios.get('https://servercorporation.pagekite.me/api/purchases/PayPal/pay', {
-                params: {
-                    amount: amount.toFixed(2),
-                    currency: 'EUR',
-                    description
-                },
-                headers: {
-                    'Authorization': `Bearer ${authToken}`,
-                },
-            });
+            const response = await axios.post(
+                'https://servercorporation.pagekite.me/api/purchases/PayPal/pay',
+                null,
+                { headers: { 'Authorization': `Bearer ${authToken}` } }
+            );
             window.location.href = response.data;
         } catch (error) {
             setLoading(false);
-            setToastMessage(error.response?.data?.message || 'Error while creating the payment session.');
-            setShowToast(true);
+            if (error.response?.status === 400) {
+                showError(typeof error.response.data === 'string' ? error.response.data : 'Invalid cart.');
+                loadCart();
+            } else if (error.response?.status === 401 || error.response?.status === 403) {
+                showError('Session expired. Please log in again.');
+            } else {
+                showError('Error while creating the payment session.');
+            }
         }
     };
 
@@ -139,7 +147,7 @@ const CheckoutPage = () => {
                 onClose={() => setShowToast(false)}
                 delay={3000}
                 autohide
-                bg={toastMessage.includes('Error') ? 'danger' : 'success'}
+                bg={toastVariant}
                 className="position-fixed bottom-0 end-0 m-3"
             >
                 <Toast.Body>{toastMessage}</Toast.Body>
