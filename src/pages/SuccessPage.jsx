@@ -19,6 +19,8 @@ const messageForStatus = (status) => {
       return { message: 'Order not found.', success: false };
     case 401:
       return { message: 'Session expired. Please log in again.', success: false };
+    case 502:
+      return { message: 'PayPal is not reachable right now. No money was charged, please try again later.', success: false };
     default:
       return { message: 'Error during payment execution.', success: false };
   }

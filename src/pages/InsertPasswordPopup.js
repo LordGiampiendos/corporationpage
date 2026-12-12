@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
 import axios from 'axios';
+import { getErrorMessage, isValidPassword, PASSWORD_RULES_MESSAGE } from '../utils/apiError';
+import React, { useState } from 'react';
+import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 
 const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
   const [newPassword, setNewPassword] = useState('');
@@ -11,6 +12,10 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
     setError('');
     if (!newPassword) {
       setError('Please enter a password.');
+      return;
+    }
+    if (!isValidPassword(newPassword)) {
+      setError(PASSWORD_RULES_MESSAGE);
       return;
     }
 
@@ -26,9 +31,9 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
         handleClose();
         window.location.reload();
       })
-      .catch(() => {
+      .catch(error => {
         setLoading(false);
-        setError('Error while inserting the password.');
+        setError(getErrorMessage(error, 'Error while inserting the password.'));
       });
   };
 

@@ -1,12 +1,20 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
 import axios from 'axios';
+import { getErrorMessage } from '../utils/apiError';
 
 const EditEmailPopup = ({ show, handleClose, authToken }) => {
   const [newEmail, setNewEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const close = () => {
+    setError('');
+    setSuccess('');
+    handleClose();
+  };
 
   const handleSubmit = () => {
     setError('');
@@ -22,21 +30,22 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
       },
     })
       .then(() => {
+        // L'email non cambia subito: diventa attiva dopo il click sul link inviato alla nuova email
         setLoading(false);
         setNewEmail('');
         setPassword('');
-        handleClose();
+        setSuccess('We sent a confirmation link to the new email. The change will be applied after you click it.');
       })
       .catch(error => {
         setLoading(false);
-        setError(error.response.data);
+        setError(getErrorMessage(error));
       });
   };
 
   return (
     <Modal
       show={show}
-      onHide={handleClose}
+      onHide={close}
       centered
       backdrop="static"
       keyboard={!loading}
@@ -46,6 +55,7 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
       </Modal.Header>
       <Modal.Body>
         {error && <Alert variant="danger">{error}</Alert>}
+        {success && <Alert variant="success">{success}</Alert>}
 
         <Form>
           <Form.Group controlId="formNewEmail" className="mb-3">
@@ -75,8 +85,8 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
         </Form>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose} disabled={loading}>
-          Cancel
+        <Button variant="secondary" onClick={close} disabled={loading}>
+          {success ? 'Close' : 'Cancel'}
         </Button>
         <Button
           variant="primary"

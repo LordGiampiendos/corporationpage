@@ -81,8 +81,12 @@ const ProductDetailPage = () => {
     }, [id, authToken]);
 
     const handleCreateComment = async (e) => {
-        setLoadingSubmit(true);
         e.preventDefault();
+        if (!commentContent.trim()) {
+            setErrorMessage('The comment cannot be empty.');
+            return;
+        }
+        setLoadingSubmit(true);
         const formData = new FormData();
         formData.append('content', commentContent);
         formData.append('productId', id);
@@ -93,14 +97,18 @@ const ProductDetailPage = () => {
             setLoadingSubmit(false);
             window.location.reload();
         } catch (error) {
-            setErrorMessage('You cannot comment because you have not purchased this product.');
+            setErrorMessage('You can comment only on products you have paid for.');
             setLoadingSubmit(false);
         }
     };
 
     const handleUpdateComment = async (e) => {
-        setLoadingSubmit(true);
         e.preventDefault();
+        if (!commentContent.trim()) {
+            setErrorMessage('The comment cannot be empty.');
+            return;
+        }
+        setLoadingSubmit(true);
         const formData = new FormData();
         formData.append('content', commentContent);
         try {
@@ -319,8 +327,10 @@ const ProductDetailPage = () => {
                                 onChange={(e) => setCommentContent(e.target.value)}
                                 rows={4}
                                 placeholder="Write a comment..."
+                                maxLength={1000}
                                 required
                             />
+                            <Form.Text muted>{commentContent.length}/1000</Form.Text>
                             <Button variant="primary" type="submit" className="mt-3">
                                 {loadingSubmit ? (
                                     <>

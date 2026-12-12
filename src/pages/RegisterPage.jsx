@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import axios from 'axios';
+import { getErrorMessage } from '../utils/apiError';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import imageCompression from 'browser-image-compression';
 
@@ -20,9 +21,16 @@ const RegisterPage = () => {
   const [profileImage, setProfileImage] = useState(null);
 
   const validationSchema = Yup.object({
-    username: Yup.string().required('Username required'),
+    username: Yup.string()
+      .matches(/^[A-Za-z0-9._-]{3,50}$/, '3-50 characters: letters, numbers, dot, underscore or dash')
+      .required('Username required'),
     email: Yup.string().email('Invalid email').required('Email required'),
-    password: Yup.string().required('Password required'),
+    password: Yup.string()
+      .min(8, 'At least 8 characters')
+      .max(72, 'At most 72 characters')
+      .matches(/[A-Za-z]/, 'At least one letter')
+      .matches(/[0-9]/, 'At least one number')
+      .required('Password required'),
     firstName: Yup.string().required('First name required'),
     lastName: Yup.string().required('Last name required')
   });
@@ -112,7 +120,7 @@ const RegisterPage = () => {
         navigate('/login');
       }
     } catch (error) {
-      setError(error.response.data);
+      setError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -131,7 +139,7 @@ const RegisterPage = () => {
         setLoading(false);
       })
       .catch(error => {
-        setError(error.response.data);
+        setError(getErrorMessage(error));
         setLoading(false);
       })
   }

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import axios from 'axios';
+import { getErrorMessage } from '../utils/apiError';
 import { useAuth } from '../contexts/AuthContext';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
@@ -42,7 +43,7 @@ const LoginPage = () => {
         navigate('/');
       }
     } catch (err) {
-      setError(err.response.data);
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -71,7 +72,7 @@ const LoginPage = () => {
         navigate('/');
       }
     } catch (err) {
-      setError(err.response.data);
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

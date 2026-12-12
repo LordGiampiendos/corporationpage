@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
 import axios from 'axios';
+import { getErrorMessage } from '../utils/apiError';
 import imageCompression from 'browser-image-compression';
 
 const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
@@ -69,7 +70,7 @@ const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
       })
       .catch(error => {
         setLoading(false);
-        setError(error.response.data);
+        setError(getErrorMessage(error));
       });
   };
 

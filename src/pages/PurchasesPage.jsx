@@ -1,5 +1,19 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
+
+// Messaggio in base alla risposta del server per rimborso, annullamento e pagamento
+const purchaseErrorMessage = (error, fallback) => {
+    switch (error.response?.status) {
+        case 403:
+            return 'You are not allowed to modify this purchase.';
+        case 409:
+            return 'The status of this purchase has changed. Please refresh the page.';
+        case 502:
+            return 'PayPal is not reachable right now. Please try again later.';
+        default:
+            return fallback;
+    }
+};
 import { Accordion, Container, Row, Col, Card, Spinner, Alert, Button } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -48,8 +62,8 @@ const PurchasesPage = () => {
                 setIsLoading(null);
                 window.location.reload();
             })
-            .catch(() => {
-                setError('Error refunding the product!');
+            .catch((error) => {
+                setError(purchaseErrorMessage(error, 'Error refunding the product!'));
                 setIsLoading(null);
             });
     };
@@ -66,8 +80,8 @@ const PurchasesPage = () => {
                 setIsLoading(null);
                 window.location.reload();
             })
-            .catch(() => {
-                setError('Error canceling the product!');
+            .catch((error) => {
+                setError(purchaseErrorMessage(error, 'Error canceling the product!'));
                 setIsLoading(null);
             });
     };
@@ -86,7 +100,7 @@ const PurchasesPage = () => {
             setIsLoadingO(null);
             window.location.href = response.data;
         } catch (error) {
-            setError('Error in product payment!');
+            setError(purchaseErrorMessage(error, 'Error in product payment!'));
             setIsLoadingO(null);
         }
     };

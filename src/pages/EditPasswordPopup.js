@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
 import axios from 'axios';
+import { getErrorMessage, isValidPassword, PASSWORD_RULES_MESSAGE } from '../utils/apiError';
 
 const EditPasswordPopup = ({ show, handleClose, authToken }) => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -12,6 +13,10 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
     setError('');
     if (!currentPassword || !newPassword) {
       setError('Please fill in both fields.');
+      return;
+    }
+    if (!isValidPassword(newPassword)) {
+      setError(PASSWORD_RULES_MESSAGE);
       return;
     }
 
@@ -31,7 +36,7 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
       })
       .catch(error => {
         setLoading(false);
-        setError(error.response.data);
+        setError(getErrorMessage(error));
       });
   };
 
