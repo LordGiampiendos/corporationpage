@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
+import { Accordion, Container, Row, Col, Card, Spinner, Alert, Button } from 'react-bootstrap';
+import { useAuth } from '../contexts/AuthContext';
 
 // Messaggio in base alla risposta del server per rimborso, annullamento e pagamento
 const purchaseErrorMessage = (error, fallback) => {
@@ -14,8 +16,6 @@ const purchaseErrorMessage = (error, fallback) => {
             return fallback;
     }
 };
-import { Accordion, Container, Row, Col, Card, Spinner, Alert, Button } from 'react-bootstrap';
-import { useAuth } from '../contexts/AuthContext';
 
 const PurchasesPage = () => {
     const [purchases, setPurchases] = useState([]);
