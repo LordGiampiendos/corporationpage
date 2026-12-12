@@ -4,6 +4,9 @@ import { Alert, Button, Card, Container, Spinner, Table } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
+// Deve coincidere con CartService.MAX_QUANTITY nel back-end
+const MAX_QUANTITY = 99;
+
 const CartPage = () => {
   const navigate = useNavigate();
   const [cart, setCart] = useState([]);
@@ -48,6 +51,11 @@ const CartPage = () => {
       removeFromCart(productId);
       return;
     }
+    if (quantity > MAX_QUANTITY) {
+      setAlertMessage(`You can add at most ${MAX_QUANTITY} units of a product.`);
+      setShowAlert(true);
+      return;
+    }
 
     const updatedCart = cart.map(item =>
       item.id === productId ? { ...item, quantity } : item
@@ -58,9 +66,13 @@ const CartPage = () => {
 
     if (authToken) {
       axios.put('https://servercorporation.pagekite.me/api/cart', { productId, quantity }, { headers: { Authorization: `Bearer ${authToken}` } })
-        .catch(() => {
-          setAlertMessage('Error in updating the cart.');
+        .catch((error) => {
+          setAlertMessage(error.response?.status === 400
+            ? 'Invalid quantity: the cart has been reloaded.'
+            : 'Error in updating the cart.');
           setShowAlert(true);
+          // Il server ha rifiutato la modifica: riallinea il carrello con quello salvato nel DB
+          updateCart();
         });
     }
   };
@@ -91,13 +103,16 @@ const CartPage = () => {
     if (authToken) {
       axios.delete('https://servercorporation.pagekite.me/api/cart/clear', { headers: { Authorization: `Bearer ${authToken}` } })
         .then(() => {
-          setIsLoading(prev => ({ ...prev, cart: true }));
+          setIsLoading(prev => ({ ...prev, cart: false }));
         })
         .catch(() => {
           setAlertMessage('Error in clearing the cart...');
           setShowAlert(true);
-          setIsLoading(prev => ({ ...prev, cart: true }));
+          setIsLoading(prev => ({ ...prev, cart: false }));
+          updateCart();
         });
+    } else {
+      setIsLoading(prev => ({ ...prev, cart: false }));
     }
   };
 
@@ -157,7 +172,7 @@ const CartPage = () => {
                   <td className="text-center">
                     <Button size="sm" variant="outline-secondary" onClick={() => updateQuantity(item.id, item.quantity - 1)}>-</Button>{' '}
                     <span className="mx-2">{item.quantity}</span>
-                    <Button size="sm" variant="outline-secondary" onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</Button>
+                    <Button size="sm" variant="outline-secondary" onClick={() => updateQuantity(item.id, item.quantity + 1)} disabled={item.quantity >= MAX_QUANTITY}>+</Button>
                   </td>
                   <td className="text-end">
                     <strong>{(item.quantity * item.price).toFixed(2)} €</strong>
