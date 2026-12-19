@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Form, Button, Container, Alert, Spinner, Card } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { getErrorMessage } from '../utils/apiError';
 import { useAuth } from '../contexts/AuthContext';
 
 const OtpPage = () => {
@@ -54,7 +53,7 @@ const OtpPage = () => {
       setMessage(`Code sent via ${method.toUpperCase()}`);
       setResendTimer(60);
     } catch (err) {
-      setError(getErrorMessage(err, 'Error sending OTP. Please try again later.'));
+      setError("Error sending OTP. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -77,7 +76,7 @@ const OtpPage = () => {
       login(res.data.token);
       navigate('/');
     } catch (err) {
-      setError(getErrorMessage(err, 'Invalid or expired OTP code'));
+      setError('Invalid or expired OTP code');
     } finally {
       setLoading(false);
     }

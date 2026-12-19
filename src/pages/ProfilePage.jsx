@@ -4,9 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Col, Container, Form, Image, InputGroup, ListGroup, Modal, Row, Spinner } from 'react-bootstrap';
 import { FaCheckCircle, FaCopy, FaEdit, FaTimesCircle } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import ConfirmIdentityModal from '../components/ConfirmIdentityModal';
 import { useAuth } from '../contexts/AuthContext';
-import { getErrorMessage } from '../utils/apiError';
 import EditEmailPopup from './EditEmailPopup';
 import EditPasswordPopup from './EditPasswordPopup';
 import EditProfilePopup from './EditProfilePopup';
@@ -23,15 +21,15 @@ const ProfilePage = () => {
   const [showEditEmail, setShowEditEmail] = useState(false);
   const [showEditPassword, setShowEditPassword] = useState(false);
   const [showInsertPassword, setShowInsertPassword] = useState(false);
-  // Operazione in attesa di conferma dell'identità: 'delete' | 'mfaApp' | 'mfaEmail' | null
-  const [confirmAction, setConfirmAction] = useState(null);
-  const [confirmLoading, setConfirmLoading] = useState(false);
-  const [confirmError, setConfirmError] = useState(null);
+  const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+  const [showConfirmDisableAppMfa, setShowConfirmDisableAppMfa] = useState(false);
+  const [showConfirmDisableEmailMfa, setShowConfirmDisableEmailMfa] = useState(false);
   const [isPasswordSet, setIsPasswordSet] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber || '');
+  const [phoneNumber, setPhoneNumber] = useState(user?.user?.phoneNumber || '');
   const [showModal1, setShowModal1] = useState(false);
   const [loadingOtp, setLoadingOtp] = useState(false);
   const [isLoadingOtp, setIsLoadingOtp] = useState(false);
+  const [isLoadingR, setIsLoadingR] = useState(false);
   const [secret, setSecret] = useState(null);
   const [qrUrl, setQrUrl] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
@@ -51,8 +49,8 @@ const ProfilePage = () => {
 
   useEffect(() => {
     if (user) {
-      setPhoneNumber(user?.user.phoneNumber || '');
-      setIsPasswordSet(user.provider === 'LOCAL');
+      setPhoneNumber(user?.user?.phoneNumber || '');
+      setIsPasswordSet(user?.user?.provider === 'LOCAL');
     }
   }, [user]);
 
@@ -74,54 +72,18 @@ const ProfilePage = () => {
       });
   };
 
-  const CONFIRM_ACTIONS = {
-    delete: {
-      url: 'https://servercorporation.pagekite.me/api/users/removeU',
-      title: 'Confirm Delete',
-      message: <>Are you sure you want to <strong>delete your profile</strong>? This action is irreversible.</>,
-      label: 'Delete',
-    },
-    mfaApp: {
-      url: 'https://servercorporation.pagekite.me/api/users/mfaA-off',
-      title: 'Disable MFA (App)',
-      message: <>Are you sure you want to <strong>disable MFA by authenticator app</strong>?</>,
-      label: 'Disable',
-    },
-    mfaEmail: {
-      url: 'https://servercorporation.pagekite.me/api/users/mfaE-off',
-      title: 'Disable MFA (Email)',
-      message: <>Are you sure you want to <strong>disable MFA via email</strong>?</>,
-      label: 'Disable',
-    },
-  };
-
-  const openConfirm = (action) => {
-    setConfirmError(null);
-    setConfirmAction(action);
-  };
-
-  // credentials = { password } per gli account LOCAL, { tokenId } per gli account Google
-  const handleConfirm = (credentials) => {
-    const action = confirmAction;
-    setConfirmLoading(true);
-    setConfirmError(null);
-    axios.post(CONFIRM_ACTIONS[action].url, credentials, {
+  const handleDeleteProfile = () => {
+    setIsLoadingR(true);
+    axios.get("https://servercorporation.pagekite.me/api/users/removeU", {
       headers: { 'Authorization': `Bearer ${authToken}` },
     })
       .then(() => {
-        setConfirmLoading(false);
-        setConfirmAction(null);
-        if (action === 'delete') {
-          navigate('/logout');
-        } else {
-          window.location.reload();
-        }
+        navigate("/logout");
+        setIsLoadingR(false);
       })
-      .catch(error => {
-        setConfirmLoading(false);
-        setConfirmError(error.response?.status === 401
-          ? 'Invalid credentials.'
-          : getErrorMessage(error, 'Operation failed. Please try again.'));
+      .catch(() => {
+        setError('Error deleting profile...');
+        setIsLoadingR(false);
       });
   };
 
@@ -147,7 +109,7 @@ const ProfilePage = () => {
         setIsLoadingOtp(false);
       })
       .catch(error => {
-        setErrorOtp(getErrorMessage(error, 'Invalid code'));
+        setErrorOtp(error.response?.data || 'Invalid code.');
         setIsLoadingOtp(false);
       });
   };
@@ -165,11 +127,13 @@ const ProfilePage = () => {
       })
       .catch(error => {
         setLoading(false);
-        setError(getErrorMessage(error, 'Operation failed. Please try again.'));
+        setError(error.response?.data);
       });
   };
 
   const enableMFAemail = () => toggleMFAServerCall('https://servercorporation.pagekite.me/api/users/insert-MFAe');
+  const disableMFAapp = () => toggleMFAServerCall('https://servercorporation.pagekite.me/api/users/mfaA-off');
+  const disableMFAemail = () => toggleMFAServerCall('https://servercorporation.pagekite.me/api/users/mfaE-off');
 
   const copiaInClipboard = () => {
     if (secret) {
@@ -220,8 +184,8 @@ const ProfilePage = () => {
                     <Col md={5}><strong>Username:</strong></Col>
                     <Col>{user.user.username}</Col>
                     <Col>
-                      <Button className='float-end' variant="outline-danger" size="sm" onClick={() => openConfirm('delete')}>
-                        <FaEdit /> Delete Profile
+                      <Button className='float-end' variant="outline-danger" size="sm" onClick={() => setShowConfirmDelete(true)}>
+                        <FaEdit /> {isLoadingR ? <Spinner animation="border" size="sm" /> : 'Delete Profile'}
                       </Button>
                     </Col>
                   </Row>
@@ -231,13 +195,9 @@ const ProfilePage = () => {
                     <Col md={5}><strong>Email:</strong></Col>
                     <Col>{user.user.email}</Col>
                     <Col>
-                      {isPasswordSet ? (
-                        <Button className='float-end' variant="outline-primary" size="sm" onClick={handleShowEditEmail}>
-                          <FaEdit /> Edit Email
-                        </Button>
-                      ) : (
-                        <small className='float-end text-muted'>Insert a password to change the email</small>
-                      )}
+                      <Button className='float-end' variant="outline-primary" size="sm" onClick={handleShowEditEmail}>
+                        <FaEdit /> Edit Email
+                      </Button>
                     </Col>
                   </Row>
                 </ListGroup.Item>
@@ -287,7 +247,7 @@ const ProfilePage = () => {
                     <strong>Multi-Factor Authentication by app:  </strong> {renderMfaStatus(user.isMfaApp)}
                   </div>
                   {user.isMfaApp ? (
-                    <Button variant="outline-danger" size="sm" disabled={loading} onClick={() => openConfirm('mfaApp')}>
+                    <Button variant="outline-danger" size="sm" disabled={loading} onClick={() => setShowConfirmDisableAppMfa(true)}>
                       {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
                     </Button>
                   ) : (
@@ -302,7 +262,7 @@ const ProfilePage = () => {
                     <strong>Multi-Factor Authentication by email:  </strong> {renderMfaStatus(user.isMfaEmail)}
                   </div>
                   {user.isMfaEmail ? (
-                    <Button variant="outline-danger" size="sm" disabled={loading} onClick={() => openConfirm('mfaEmail')}>
+                    <Button variant="outline-danger" size="sm" disabled={loading} onClick={() => setShowConfirmDisableEmailMfa(true)}>
                       {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
                     </Button>
                   ) : (
@@ -368,17 +328,50 @@ const ProfilePage = () => {
             </Modal.Footer>
           </Modal>
 
-          <ConfirmIdentityModal
-            show={confirmAction !== null}
-            title={confirmAction ? CONFIRM_ACTIONS[confirmAction].title : ''}
-            message={confirmAction ? CONFIRM_ACTIONS[confirmAction].message : ''}
-            confirmLabel={confirmAction ? CONFIRM_ACTIONS[confirmAction].label : 'Confirm'}
-            provider={user.provider}
-            loading={confirmLoading}
-            error={confirmError}
-            onCancel={() => setConfirmAction(null)}
-            onConfirm={handleConfirm}
-          />
+          <Modal show={showConfirmDelete} onHide={() => setShowConfirmDelete(false)} centered>
+            <Modal.Header closeButton>
+              <Modal.Title>Confirm Delete</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              Are you sure you want to <strong>delete your profile</strong>? This action is irreversible.
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setShowConfirmDelete(false)}>Cancel</Button>
+              <Button variant="danger" onClick={handleDeleteProfile} disabled={isLoadingR}>
+                {isLoadingR ? <Spinner animation="border" size="sm" /> : 'Delete'}
+              </Button>
+            </Modal.Footer>
+          </Modal>
+
+          <Modal show={showConfirmDisableAppMfa} onHide={() => setShowConfirmDisableAppMfa(false)} centered>
+            <Modal.Header closeButton>
+              <Modal.Title>Disable MFA (App)</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              Are you sure you want to <strong>disable MFA by authenticator app</strong>?
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setShowConfirmDisableAppMfa(false)}>Cancel</Button>
+              <Button variant="danger" onClick={() => { disableMFAapp(); setShowConfirmDisableAppMfa(false); }} disabled={loading}>
+                {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
+              </Button>
+            </Modal.Footer>
+          </Modal>
+
+          <Modal show={showConfirmDisableEmailMfa} onHide={() => setShowConfirmDisableEmailMfa(false)} centered>
+            <Modal.Header closeButton>
+              <Modal.Title>Disable MFA (Email)</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              Are you sure you want to <strong>disable MFA via email</strong>?
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setShowConfirmDisableEmailMfa(false)}>Cancel</Button>
+              <Button variant="danger" onClick={() => { disableMFAemail(); setShowConfirmDisableEmailMfa(false); }} disabled={loading}>
+                {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
+              </Button>
+            </Modal.Footer>
+          </Modal>
         </Container>
       ) : (
         <Container className="mt-4">

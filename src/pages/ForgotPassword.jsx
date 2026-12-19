@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Button, Form, Alert, Spinner, Card } from 'react-bootstrap';
 import axios from 'axios';
-import { getErrorMessage } from '../utils/apiError';
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState('');
@@ -24,7 +23,7 @@ const ForgotPassword = () => {
                 setLoading(false);
             })
             .catch(error => {
-                setError(getErrorMessage(error));
+                setError(error.response?.data || 'An error occurred. Please try again.');
                 setLoading(false);
             })
     };

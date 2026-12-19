@@ -60,7 +60,7 @@ const HomePage = () => {
                     Discover Our Services
                 </Button>
             </Container>
-            
+
             <Container id="services" className="mb-5">
                 <h2 className="mb-5 text-center display-4 text-secondary">Our Services</h2>
                 <Row className="d-flex justify-content-center">
@@ -159,5 +159,3 @@ const HomePage = () => {
 }
 
 export default HomePage;
-
-

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Form, Alert, Spinner, Card } from 'react-bootstrap';
 import axios from 'axios';
-import { getErrorMessage, isValidPassword, PASSWORD_RULES_MESSAGE } from '../utils/apiError';
 
 const ResetPassword = () => {
     const location = useLocation();
@@ -28,12 +27,6 @@ const ResetPassword = () => {
             return;
         }
 
-        if (!isValidPassword(newPassword)) {
-            setError(PASSWORD_RULES_MESSAGE);
-            setLoading(false);
-            return;
-        }
-
         axios.post('https://servercorporation.pagekite.me/api/users/reset-password', { token, newPassword })
             .then(response => {
                 setMessage(response.data);
@@ -41,7 +34,7 @@ const ResetPassword = () => {
                 navigate("/login");
             })
             .catch(error => {
-                setError(getErrorMessage(error));
+                setError(error.response?.data);
                 setLoading(false);
             })
     };
