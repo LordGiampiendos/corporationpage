@@ -3,7 +3,7 @@ import { Form, Button, Container, Alert, Spinner, Card } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
-import axios from 'axios';
+import api from '../api/axios';
 import { useAuth } from '../contexts/AuthContext';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
@@ -24,7 +24,7 @@ const LoginPage = () => {
     setError('');
 
     try {
-      const response = await axios.post('https://servercorporation.pagekite.me/api/users/login', {
+      const response = await api.post('https://servercorporation.pagekite.me/api/users/login', {
         email: values.email,
         password: values.password,
       });
@@ -54,7 +54,7 @@ const LoginPage = () => {
 
     try {
       const { credential } = response;
-      const googleResponse = await axios.post('https://servercorporation.pagekite.me/api/users/google-login', {
+      const googleResponse = await api.post('https://servercorporation.pagekite.me/api/users/google-login', {
         tokenId: credential,
       });
 

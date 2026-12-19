@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 
 const EditPasswordPopup = ({ show, handleClose, authToken }) => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -18,7 +18,7 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
     setLoading(true);
     const requestData = { password: currentPassword, newPassword };
 
-    axios.post('https://servercorporation.pagekite.me/api/users/edit-password', requestData, {
+    api.post('https://servercorporation.pagekite.me/api/users/edit-password', requestData, {
       headers: {
         Authorization: `Bearer ${authToken}`,
       },

@@ -3,7 +3,7 @@ import { Form, Button, Container, Alert, Spinner, Card } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
-import axios from 'axios';
+import api from '../api/axios';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import imageCompression from 'browser-image-compression';
 
@@ -101,7 +101,7 @@ const RegisterPage = () => {
     }
 
     try {
-      const response = await axios.post(
+      const response = await api.post(
         'https://servercorporation.pagekite.me/api/users/register',
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
@@ -123,7 +123,7 @@ const RegisterPage = () => {
     setError('');
 
     const { credential } = response;
-    axios.post('https://servercorporation.pagekite.me/api/users/register-google', {
+    api.post('https://servercorporation.pagekite.me/api/users/register-google', {
       tokenId: credential,
     })
       .then(() => {

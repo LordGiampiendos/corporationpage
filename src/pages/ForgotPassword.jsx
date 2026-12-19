@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Button, Form, Alert, Spinner, Card } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState('');
@@ -17,7 +17,7 @@ const ForgotPassword = () => {
         const formData = new FormData();
         formData.append('email', email);
 
-        axios.post('https://servercorporation.pagekite.me/api/users/recovery-password', formData)
+        api.post('https://servercorporation.pagekite.me/api/users/recovery-password', formData)
             .then((response) => {
                 setMessage(response.data);
                 setLoading(false);

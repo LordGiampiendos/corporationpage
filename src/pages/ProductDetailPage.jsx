@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api/axios';
 import { Container, Badge, Form, Button, Alert, Card, Col, Image, Spinner, Row } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -50,15 +50,15 @@ const ProductDetailPage = () => {
             setLoading(true);
             try {
                 const [productRes, commentsRes] = await Promise.all([
-                    axios.get(`https://servercorporation.pagekite.me/api/products/public/${id}`),
-                    axios.get(`https://servercorporation.pagekite.me/api/comments/users/external/${id}`)
+                    api.get(`https://servercorporation.pagekite.me/api/products/public/${id}`),
+                    api.get(`https://servercorporation.pagekite.me/api/comments/users/external/${id}`)
                 ]);
                 setProduct(productRes.data);
                 setComments(commentsRes.data);
 
                 if (authToken) {
                     try {
-                        const userCommentRes = await axios.get(`https://servercorporation.pagekite.me/api/comments/user/${id}`, {
+                        const userCommentRes = await api.get(`https://servercorporation.pagekite.me/api/comments/user/${id}`, {
                             headers: { Authorization: `Bearer ${authToken}` }
                         });
                         setUserComment(userCommentRes.data);
@@ -88,7 +88,7 @@ const ProductDetailPage = () => {
         formData.append('content', commentContent);
         formData.append('productId', id);
         try {
-            await axios.post('https://servercorporation.pagekite.me/api/comments', formData, {
+            await api.post('https://servercorporation.pagekite.me/api/comments', formData, {
                 headers: { Authorization: `Bearer ${authToken}` }
             });
             setLoadingSubmit(false);
@@ -105,7 +105,7 @@ const ProductDetailPage = () => {
         const formData = new FormData();
         formData.append('content', commentContent);
         try {
-            await axios.put(`https://servercorporation.pagekite.me/api/comments/users/${userComment.commentId}`, formData, {
+            await api.put(`https://servercorporation.pagekite.me/api/comments/users/${userComment.commentId}`, formData, {
                 headers: { Authorization: `Bearer ${authToken}` }
             });
             setLoadingSubmit(false);
@@ -119,7 +119,7 @@ const ProductDetailPage = () => {
     const handleDeleteComment = async () => {
         setLoadingDelete(true);
         try {
-            await axios.delete(`https://servercorporation.pagekite.me/api/comments/users/${userComment.commentId}`, {
+            await api.delete(`https://servercorporation.pagekite.me/api/comments/users/${userComment.commentId}`, {
                 headers: { Authorization: `Bearer ${authToken}` }
             });
             setLoadingDelete(false);
@@ -133,7 +133,7 @@ const ProductDetailPage = () => {
     const handleAddToCart = () => {
         setIsLoading(prev => ({ ...prev, cart: true }));
         if (authToken) {
-            axios.post('https://servercorporation.pagekite.me/api/cart',
+            api.post('https://servercorporation.pagekite.me/api/cart',
                 { "productId": product.id, "quantity": 1 },
                 { headers: { Authorization: `Bearer ${authToken}` } }
             )
@@ -176,7 +176,7 @@ const ProductDetailPage = () => {
         try {
             const formData = new FormData();
             formData.append('productId', id);
-            await axios.post('https://servercorporation.pagekite.me/api/wishlist',
+            await api.post('https://servercorporation.pagekite.me/api/wishlist',
                 formData,
                 { headers: { Authorization: `Bearer ${authToken}` } }
             );

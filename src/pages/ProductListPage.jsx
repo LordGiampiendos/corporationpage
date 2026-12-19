@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Container, Spinner, Alert, Row, Col, Form, Button, Modal } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Formik, Field, Form as FormikForm, ErrorMessage } from 'formik';
@@ -53,7 +53,7 @@ const ProductListPage = () => {
   }
 
   useEffect(() => {
-    axios.get('https://servercorporation.pagekite.me/api/products/products')
+    api.get('https://servercorporation.pagekite.me/api/products/products')
       .then(response => {
         setProducts(response.data);
         setFilteredProducts(response.data);
@@ -81,7 +81,7 @@ const ProductListPage = () => {
 
   const handleDelete = (id) => {
     setIsDeletingProduct(id);
-    axios.delete(`https://servercorporation.pagekite.me/api/products/admin/${id}`, {
+    api.delete(`https://servercorporation.pagekite.me/api/products/admin/${id}`, {
       headers: { Authorization: `Bearer ${authToken}` }
     })
       .then(() => {
@@ -106,7 +106,7 @@ const ProductListPage = () => {
 
   const handleAddSubmit = (values) => {
     setIsAddingProduct(true);
-    axios.post('https://servercorporation.pagekite.me/api/products/admin', values, {
+    api.post('https://servercorporation.pagekite.me/api/products/admin', values, {
       headers: { Authorization: `Bearer ${authToken}` }
     })
       .then(response => {
@@ -123,7 +123,7 @@ const ProductListPage = () => {
 
   const handleUpdateSubmit = (values) => {
     setIsUpdatingProduct(true);
-    axios.put(`https://servercorporation.pagekite.me/api/products/admin/${selectedProduct.id}`, values, {
+    api.put(`https://servercorporation.pagekite.me/api/products/admin/${selectedProduct.id}`, values, {
       headers: { Authorization: `Bearer ${authToken}` }
     })
       .then(response => {

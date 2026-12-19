@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api/axios';
 import React, { useState } from 'react';
 import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 
@@ -15,7 +15,7 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
     }
 
     setLoading(true);
-    axios.post('https://servercorporation.pagekite.me/api/users/insert-password', { newPassword }, {
+    api.post('https://servercorporation.pagekite.me/api/users/insert-password', { newPassword }, {
       headers: {
         Authorization: `Bearer ${authToken}`,
       },

@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 
 const AuthContext = createContext();
 
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     if (!authToken) return;
 
-    axios.get('https://servercorporation.pagekite.me/api/users/get-session-data', {
+    api.get('https://servercorporation.pagekite.me/api/users/get-session-data', {
       headers: {
         'Authorization': `Bearer ${authToken}`
       },

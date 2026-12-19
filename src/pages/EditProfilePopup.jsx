@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 import imageCompression from 'browser-image-compression';
 
 const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
@@ -57,7 +57,7 @@ const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
       formData.append('img', imgUrl);
     }
 
-    axios.post('https://servercorporation.pagekite.me/api/users/profile', formData, {
+    api.post('https://servercorporation.pagekite.me/api/users/profile', formData, {
       headers: {
         'Authorization': `Bearer ${authToken}`,
       },

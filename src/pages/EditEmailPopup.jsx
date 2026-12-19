@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 
 const EditEmailPopup = ({ show, handleClose, authToken }) => {
   const [newEmail, setNewEmail] = useState('');
@@ -16,7 +16,7 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
     }
     setLoading(true);
     const requestData = { newEmail, password };
-    axios.post('https://servercorporation.pagekite.me/api/users/edit-email', requestData, {
+    api.post('https://servercorporation.pagekite.me/api/users/edit-email', requestData, {
       headers: {
         Authorization: `Bearer ${authToken}`,
       },

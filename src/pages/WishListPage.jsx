@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -14,7 +14,7 @@ const WishlistPage = () => {
     const fetchWishlist = useCallback(() => {
         setError(null);
         try {
-            axios.get('https://servercorporation.pagekite.me/api/wishlist', {
+            api.get('https://servercorporation.pagekite.me/api/wishlist', {
                 headers: { Authorization: `Bearer ${authToken}` }
             })
                 .then(response => {
@@ -62,7 +62,7 @@ const WishlistPage = () => {
         try {
             const formData = new FormData();
             formData.append("productId", productId);
-            await axios.post(`https://servercorporation.pagekite.me/api/wishlist/delete`, formData, {
+            await api.post(`https://servercorporation.pagekite.me/api/wishlist/delete`, formData, {
                 headers: { Authorization: `Bearer ${authToken}` }
             });
             setWishlist(prev => prev.filter(item => item.id !== productId));
@@ -76,7 +76,7 @@ const WishlistPage = () => {
     const handleAddToCart = (productId, name, price) => {
         setIsLoading(prev => ({ ...prev, cart: productId }));
         if (authToken) {
-            axios.post('https://servercorporation.pagekite.me/api/cart',
+            api.post('https://servercorporation.pagekite.me/api/cart',
                 { "productId": productId, "quantity": 1 },
                 { headers: { Authorization: `Bearer ${authToken}` } }
             )

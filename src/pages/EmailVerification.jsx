@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Alert, Spinner } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 
 const EmailVerification = () => {
@@ -15,7 +15,7 @@ const EmailVerification = () => {
 
     useEffect(() => {
         const verifyEmail = () => {
-            axios.get(`https://servercorporation.pagekite.me/api/users/verify-email?token=${token}`)
+            api.get(`https://servercorporation.pagekite.me/api/users/verify-email?token=${token}`)
             .then(() => {
                 setSuccess(true);
                 setLoading(false);

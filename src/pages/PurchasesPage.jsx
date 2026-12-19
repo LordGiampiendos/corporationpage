@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import { Accordion, Container, Row, Col, Card, Spinner, Alert, Button } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -15,7 +15,7 @@ const PurchasesPage = () => {
     const fetchPurchases = useCallback(async () => {
         setError(null);
         try {
-            const response = await axios.get('https://servercorporation.pagekite.me/api/purchases/user', {
+            const response = await api.get('https://servercorporation.pagekite.me/api/purchases/user', {
                 headers: { Authorization: `Bearer ${authToken}` }
             });
             const sortedPurchases = response.data.sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));
@@ -40,7 +40,7 @@ const PurchasesPage = () => {
         setIsLoading(purchaseId);
         const formData = new FormData();
         formData.append('id', purchaseId);
-        axios.post('https://servercorporation.pagekite.me/api/purchases/stateR', formData,
+        api.post('https://servercorporation.pagekite.me/api/purchases/stateR', formData,
             { headers: { Authorization: `Bearer ${authToken}` } }
         )
             .then(() => {
@@ -58,7 +58,7 @@ const PurchasesPage = () => {
         setIsLoading(purchaseId);
         const formData = new FormData();
         formData.append('id', purchaseId);
-        axios.post('https://servercorporation.pagekite.me/api/purchases/stateAn', formData,
+        api.post('https://servercorporation.pagekite.me/api/purchases/stateAn', formData,
             { headers: { Authorization: `Bearer ${authToken}` } }
         )
             .then(() => {
@@ -77,7 +77,7 @@ const PurchasesPage = () => {
         const formData = new FormData();
         formData.append('id', purchaseId);
         try {
-            const response = await axios.post('https://servercorporation.pagekite.me/api/purchases/PayPal/payA', formData, {
+            const response = await api.post('https://servercorporation.pagekite.me/api/purchases/PayPal/payA', formData, {
                 headers: {
                     'Authorization': `Bearer ${authToken}`,
                 },

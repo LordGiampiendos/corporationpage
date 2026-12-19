@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Container, Spinner } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';

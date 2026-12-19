@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Form, Alert, Spinner, Card } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 
 const ResetPassword = () => {
     const location = useLocation();
@@ -27,7 +27,7 @@ const ResetPassword = () => {
             return;
         }
 
-        axios.post('https://servercorporation.pagekite.me/api/users/reset-password', { token, newPassword })
+        api.post('https://servercorporation.pagekite.me/api/users/reset-password', { token, newPassword })
             .then(response => {
                 setMessage(response.data);
                 setLoading(false);

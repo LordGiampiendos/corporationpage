@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import { Button, Table, Container, Card, Row, Col, Spinner, Tooltip, OverlayTrigger, Modal } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 import { FaTrash, FaCheckCircle } from 'react-icons/fa';
@@ -17,7 +17,7 @@ const PurchaseManagement = () => {
     useEffect(() => {
         const fetchPurchases = async () => {
             try {
-                const response = await axios.get('https://servercorporation.pagekite.me/api/purchases/admin', {
+                const response = await api.get('https://servercorporation.pagekite.me/api/purchases/admin', {
                     headers: { 'Authorization': `Bearer ${authToken}` },
                 });
                 setPurchases(response.data);
@@ -35,7 +35,7 @@ const PurchaseManagement = () => {
         const formData = new FormData();
         formData.append('id', id);
         try {
-            await axios.post('https://servercorporation.pagekite.me/api/purchases/stateA', formData, {
+            await api.post('https://servercorporation.pagekite.me/api/purchases/stateA', formData, {
                 headers: { 'Authorization': `Bearer ${authToken}` },
             });
             setPurchases(purchases.map(purchase =>
@@ -57,7 +57,7 @@ const PurchaseManagement = () => {
     const confirmDelete = async () => {
         setLoadingDelete(true);
         try {
-            await axios.delete(`https://servercorporation.pagekite.me/api/purchases/admin/${selectedPurchaseId}`, {
+            await api.delete(`https://servercorporation.pagekite.me/api/purchases/admin/${selectedPurchaseId}`, {
                 headers: { 'Authorization': `Bearer ${authToken}` },
             });
             setPurchases(purchases.filter(purchase => purchase.id !== selectedPurchaseId));

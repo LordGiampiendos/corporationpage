@@ -8,7 +8,5 @@ export default defineConfig({
     port: 3000,   // stessa porta del vecchio `npm start` di CRA
     open: true,
   },
-  build: {
-    outDir: 'build',   // mantiene la cartella di output di prima (al posto di 'dist')
-  },
+  // output di default: dist/ (atteso dal preset Vite di Vercel)
 });

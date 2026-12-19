@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Card, Row, Col, Image, Button, Spinner } from 'react-bootstrap';
-import axios from 'axios';
+import api from '../api/axios';
 import { FaLaptop, FaShoppingCart, FaBullhorn } from 'react-icons/fa';
 
 const HomePage = () => {
@@ -13,7 +13,7 @@ const HomePage = () => {
 
     const updateComments = () => {
         setLoading(true);
-        axios.get('https://servercorporation.pagekite.me/api/comments/comments')
+        api.get('https://servercorporation.pagekite.me/api/comments/comments')
             .then(response => {
                 setComments(response.data);
                 setLoading(false);

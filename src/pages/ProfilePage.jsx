@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api/axios';
 import { QRCodeCanvas } from 'qrcode.react';
 import React, { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Col, Container, Form, Image, InputGroup, ListGroup, Modal, Row, Spinner } from 'react-bootstrap';
@@ -56,7 +56,7 @@ const ProfilePage = () => {
 
   const generateQRCode = () => {
     setLoadingOtp(true);
-    axios.get("https://servercorporation.pagekite.me/api/users/generate-qr", {
+    api.get("https://servercorporation.pagekite.me/api/users/generate-qr", {
       headers: { 'Authorization': `Bearer ${authToken}` },
     })
       .then(response => {
@@ -74,7 +74,7 @@ const ProfilePage = () => {
 
   const handleDeleteProfile = () => {
     setIsLoadingR(true);
-    axios.get("https://servercorporation.pagekite.me/api/users/removeU", {
+    api.get("https://servercorporation.pagekite.me/api/users/removeU", {
       headers: { 'Authorization': `Bearer ${authToken}` },
     })
       .then(() => {
@@ -94,7 +94,7 @@ const ProfilePage = () => {
       return;
     }
     setIsLoadingOtp(true);
-    axios.post("https://servercorporation.pagekite.me/api/users/verify-code", { code: mfaCode.trim(), secret: secret}, {
+    api.post("https://servercorporation.pagekite.me/api/users/verify-code", { code: mfaCode.trim(), secret: secret}, {
       headers: { 'Authorization': `Bearer ${authToken}` },
     })
       .then(response => {
@@ -117,7 +117,7 @@ const ProfilePage = () => {
   const toggleMFAServerCall = (url, successMessage) => {
     setLoading(true);
     setError(null);
-    axios.get(url, {
+    api.get(url, {
       headers: { 'Authorization': `Bearer ${authToken}` },
     })
       .then(() => {

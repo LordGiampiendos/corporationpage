@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api/axios';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, Card, Container, Spinner, Table } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
@@ -23,7 +23,7 @@ const CartPage = () => {
     }
 
     if (authToken) {
-      axios.get('https://servercorporation.pagekite.me/api/cart', {
+      api.get('https://servercorporation.pagekite.me/api/cart', {
         headers: { Authorization: `Bearer ${authToken}` }
       })
         .then(response => {
@@ -65,7 +65,7 @@ const CartPage = () => {
     localStorage.setItem('cart', JSON.stringify(updatedCart));
 
     if (authToken) {
-      axios.put('https://servercorporation.pagekite.me/api/cart', { productId, quantity }, { headers: { Authorization: `Bearer ${authToken}` } })
+      api.put('https://servercorporation.pagekite.me/api/cart', { productId, quantity }, { headers: { Authorization: `Bearer ${authToken}` } })
         .catch((error) => {
           setAlertMessage(error.response?.status === 400
             ? 'Invalid quantity: the cart has been reloaded.'
@@ -87,7 +87,7 @@ const CartPage = () => {
     if (authToken) {
       const formData = new FormData();
       formData.append("productId", productId);
-      axios.post('https://servercorporation.pagekite.me/api/cart/delete', formData, { headers: { Authorization: `Bearer ${authToken}` } })
+      api.post('https://servercorporation.pagekite.me/api/cart/delete', formData, { headers: { Authorization: `Bearer ${authToken}` } })
         .catch(() => {
           setAlertMessage('Error in removing from the cart.');
           setShowAlert(true);
@@ -101,7 +101,7 @@ const CartPage = () => {
     localStorage.removeItem('cart');
 
     if (authToken) {
-      axios.delete('https://servercorporation.pagekite.me/api/cart/clear', { headers: { Authorization: `Bearer ${authToken}` } })
+      api.delete('https://servercorporation.pagekite.me/api/cart/clear', { headers: { Authorization: `Bearer ${authToken}` } })
         .then(() => {
           setIsLoading(prev => ({ ...prev, cart: false }));
         })

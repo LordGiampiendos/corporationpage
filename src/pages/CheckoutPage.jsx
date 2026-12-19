@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Button, Spinner, Toast, Table, Card, Container } from 'react-bootstrap';
 import { FaShoppingCart, FaCheckCircle } from 'react-icons/fa';
-import axios from 'axios';
+import api from '../api/axios';
 import { useAuth } from '../contexts/AuthContext';
 
 const CheckoutPage = () => {
@@ -23,7 +23,7 @@ const CheckoutPage = () => {
         }
 
         if (authToken) {
-            axios.get('https://servercorporation.pagekite.me/api/cart', {
+            api.get('https://servercorporation.pagekite.me/api/cart', {
                 headers: { Authorization: `Bearer ${authToken}` }
             })
                 .then(response => {
@@ -61,7 +61,7 @@ const CheckoutPage = () => {
         setLoading(true);
         setToastMessage('');
         try {
-            const response = await axios.post(
+            const response = await api.post(
                 'https://servercorporation.pagekite.me/api/purchases/PayPal/pay',
                 null,
                 { headers: { 'Authorization': `Bearer ${authToken}` } }

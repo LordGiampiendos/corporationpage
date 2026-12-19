@@ -1,0 +1,61 @@
+import axios from 'axios';
+
+// Istanza axios centralizzata.
+// - Request interceptor: allega il Bearer token (se presente) a ogni chiamata,
+//   cosi' le pagine non devono piu' passarlo a mano.
+// - Response interceptor: su 401/403 pulisce la sessione e reindirizza al login,
+//   TRANNE sugli endpoint di autenticazione (dove un 401 e' una normale
+//   risposta a credenziali/OTP errati e non deve sloggare).
+const api = axios.create();
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Percorsi del flusso di autenticazione: qui un 401/403 e' atteso.
+const AUTH_PATHS = [
+  '/users/login',
+  '/users/google-login',
+  '/users/register',
+  '/users/register-google',
+  '/users/send-otp',
+  '/users/verify-otp',
+  '/users/reset-password',
+  '/users/recovery-password',
+  '/users/verify-email',
+];
+
+// Pagine pubbliche: non reindirizzare se gia' qui (evita loop).
+const PUBLIC_ROUTES = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/otp',
+];
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+    const isAuthFlow = AUTH_PATHS.some((p) => url.includes(p));
+
+    if ((status === 401 || status === 403) && !isAuthFlow) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('cart');
+      if (!PUBLIC_ROUTES.includes(window.location.pathname)) {
+        window.location.assign('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default api;

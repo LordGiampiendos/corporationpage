@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Form, Button, Container, Alert, Spinner, Card } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api/axios';
 import { useAuth } from '../contexts/AuthContext';
 
 const OtpPage = () => {
@@ -46,7 +46,7 @@ const OtpPage = () => {
         return;
       }
 
-      await axios.post(`https://servercorporation.pagekite.me/api/users${endpoint}`, {
+      await api.post(`https://servercorporation.pagekite.me/api/users${endpoint}`, {
         preAuthToken: preToken,
       });
 
@@ -68,7 +68,7 @@ const OtpPage = () => {
       if (selectedMethod === 'app') endpoint = '/verify-otpA';
       if (selectedMethod === 'email') endpoint = '/verify-otpE';
 
-      const res = await axios.post(`https://servercorporation.pagekite.me/api/users${endpoint}`, {
+      const res = await api.post(`https://servercorporation.pagekite.me/api/users${endpoint}`, {
         preAuthToken: preToken,
         code,
       });
