@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Button, Spinner, Toast, Table, Card, Container } from 'react-bootstrap';
+import { Button, Spinner, Toast, Table, Card, Container, Form } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import { FaShoppingCart, FaCheckCircle } from 'react-icons/fa';
 import api from '../api/axios';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,6 +13,7 @@ const CheckoutPage = () => {
     const [showToast, setShowToast] = useState(false);
     const [toastVariant, setToastVariant] = useState('success');
     const [loadingCart, setLoadingCart] = useState(true);
+    const [termsAccepted, setTermsAccepted] = useState(false);
     const amount = cart.reduce((total, item) => total + item.price * item.quantity, 0);
     const description = cart.map(item => item.name).join(', ') || 'No product';
 
@@ -57,6 +59,10 @@ const CheckoutPage = () => {
             showError('The cart is empty.');
             return;
         }
+        if (!termsAccepted) {
+            showError('Please accept the terms and conditions of sale.');
+            return;
+        }
 
         setLoading(true);
         setToastMessage('');
@@ -64,7 +70,7 @@ const CheckoutPage = () => {
             const response = await api.post(
                 'https://servercorporation.pagekite.me/api/purchases/PayPal/pay',
                 null,
-                { headers: { 'Authorization': `Bearer ${authToken}` } }
+                { headers: { 'Authorization': `Bearer ${authToken}` }, params: { termsAccepted: true } }
             );
             window.location.href = response.data;
         } catch (error) {
@@ -130,10 +136,18 @@ const CheckoutPage = () => {
                 </>
             )}
 
+            <Form.Check
+                className="mb-3 d-flex justify-content-center gap-2 small"
+                id="terms"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                label={<>I accept the <Link to="/terms" target="_blank">terms and conditions of sale</Link> and I have read the <Link to="/privacy" target="_blank">privacy policy</Link>.</>}
+            />
+
             <Button
                 variant="success"
                 onClick={handlePayment}
-                disabled={loading || cart.length === 0}
+                disabled={loading || cart.length === 0 || !termsAccepted}
                 style={{ minWidth: '180px', fontWeight: '600', transition: 'all 0.3s ease' }}
                 className="d-block mx-auto mb-4 shadow-lg"
                 onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 12px rgba(40,167,69,0.6)'}

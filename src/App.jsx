@@ -21,7 +21,9 @@ import PurchaseManagement from './pages/PurchaseManagement';
 import SuccessPage from './pages/SuccessPage'
 import ErrorPage from './pages/ErrorPage'
 import "./App.css";
-import CookieConsent from './components/CookieConsent';
+import CookieConsent from './legal/CookieConsent';
+import { CookiePolicy, PrivacyPolicy, TermsOfSale } from './legal/LegalPages';
+import LegalFooter from './components/LegalFooter';
 
 function App() {
   return (
@@ -46,7 +48,11 @@ function App() {
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
         <Route path="/success" element={<SuccessPage />} />
         <Route path="/cancel" element={<ErrorPage />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/cookie" element={<CookiePolicy />} />
+        <Route path="/terms" element={<TermsOfSale />} />
       </Routes>
+      <LegalFooter />
       <CookieConsent />
     </>
   );

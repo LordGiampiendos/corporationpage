@@ -3,7 +3,11 @@ import { QRCodeCanvas } from 'qrcode.react';
 import React, { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Col, Container, Form, Image, InputGroup, ListGroup, Modal, Row, Spinner } from 'react-bootstrap';
 import { FaCheckCircle, FaCopy, FaEdit, FaTimesCircle } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
+import { downloadMyData } from '../legal/downloadMyData';
+
+const GOOGLE_CLIENT_ID = '608372132439-b6gpetv4i83u76qe3rho3u4t4dfmog24.apps.googleusercontent.com';
 import { useAuth } from '../contexts/AuthContext';
 import EditEmailPopup from './EditEmailPopup';
 import EditPasswordPopup from './EditPasswordPopup';
@@ -22,6 +26,9 @@ const ProfilePage = () => {
   const [showEditPassword, setShowEditPassword] = useState(false);
   const [showInsertPassword, setShowInsertPassword] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState(null);
+  const [exporting, setExporting] = useState(false);
   const [showConfirmDisableAppMfa, setShowConfirmDisableAppMfa] = useState(false);
   const [showConfirmDisableEmailMfa, setShowConfirmDisableEmailMfa] = useState(false);
   const [isPasswordSet, setIsPasswordSet] = useState(false);
@@ -72,19 +79,34 @@ const ProfilePage = () => {
       });
   };
 
-  const handleDeleteProfile = () => {
+  // eliminazione definitiva: il server chiede di confermare con la password (o con Google per gli account Google)
+  const handleDeleteProfile = (confirm) => {
     setIsLoadingR(true);
-    api.get("https://servercorporation.pagekite.me/api/users/removeU", {
+    setDeleteError(null);
+    api.post("https://servercorporation.pagekite.me/api/users/removeU", confirm, {
       headers: { 'Authorization': `Bearer ${authToken}` },
     })
       .then(() => {
+        setShowConfirmDelete(false);
         navigate("/logout");
         setIsLoadingR(false);
       })
-      .catch(() => {
-        setError('Error deleting profile...');
+      .catch((err) => {
+        setDeleteError(err.response?.status === 401 ? 'Wrong password or Google account.' : 'Error deleting profile...');
         setIsLoadingR(false);
       });
+  };
+
+  const handleExportData = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      await downloadMyData(api, "https://servercorporation.pagekite.me/api/users/export-data");
+    } catch {
+      setError('Error downloading your data.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const verifyMFA = () => {
@@ -333,13 +355,28 @@ const ProfilePage = () => {
               <Modal.Title>Confirm Delete</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-              Are you sure you want to <strong>delete your profile</strong>? This action is irreversible.
+              <p>Are you sure you want to <strong>delete your profile</strong>? This action is irreversible.</p>
+              <p className="small text-muted">Your profile, comments, cart and wishlist will be erased. Purchases are kept for tax purposes without a link to your account.</p>
+              {deleteError && <Alert variant="danger" className="py-2 small">{deleteError}</Alert>}
+              {isPasswordSet ? (
+                <Form.Control type="password" placeholder="Confirm with your password" value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)} autoComplete="current-password" />
+              ) : (
+                <div className="d-flex flex-column align-items-center gap-2">
+                  <span className="small">Confirm with your Google account:</span>
+                  <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                    <GoogleLogin onSuccess={(res) => handleDeleteProfile({ tokenId: res.credential })} onError={() => setDeleteError('Google confirmation failed')} />
+                  </GoogleOAuthProvider>
+                </div>
+              )}
             </Modal.Body>
             <Modal.Footer>
               <Button variant="secondary" onClick={() => setShowConfirmDelete(false)}>Cancel</Button>
-              <Button variant="danger" onClick={handleDeleteProfile} disabled={isLoadingR}>
-                {isLoadingR ? <Spinner animation="border" size="sm" /> : 'Delete'}
-              </Button>
+              {isPasswordSet && (
+                <Button variant="danger" onClick={() => handleDeleteProfile({ password: deletePassword })} disabled={isLoadingR || !deletePassword}>
+                  {isLoadingR ? <Spinner animation="border" size="sm" /> : 'Delete'}
+                </Button>
+              )}
             </Modal.Footer>
           </Modal>
 
@@ -357,6 +394,21 @@ const ProfilePage = () => {
               </Button>
             </Modal.Footer>
           </Modal>
+
+          <Card className="shadow-sm mt-4">
+            <Card.Header className="bg-secondary text-white">
+              <h5 className="mb-0">Your data</h5>
+            </Card.Header>
+            <Card.Body className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div className="small">
+                Download a copy of your profile, purchases, comments and consents (JSON file).<br />
+                <Link to="/privacy">Privacy policy</Link> · <Link to="/cookie">Cookie policy</Link>
+              </div>
+              <Button variant="outline-primary" size="sm" onClick={handleExportData} disabled={exporting}>
+                {exporting ? <Spinner animation="border" size="sm" /> : 'Download my data'}
+              </Button>
+            </Card.Body>
+          </Card>
 
           <Modal show={showConfirmDisableEmailMfa} onHide={() => setShowConfirmDisableEmailMfa(false)} centered>
             <Modal.Header closeButton>

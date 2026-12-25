@@ -1,0 +1,22 @@
+import React from 'react';
+import { Container } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+import { openCookiePreferences } from '../legal/cookieConsent';
+import { LEGAL } from '../legal/legalConfig';
+
+/** Link alle pagine legali in fondo a ogni pagina. */
+const LegalFooter = () => (
+  <footer className="border-top mt-5 py-4 small text-muted bg-light">
+    <Container className="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-center">
+      <span>© {new Date().getFullYear()} {LEGAL.titolare.startsWith('[') ? 'Corporation' : LEGAL.titolare}</span>
+      <nav className="d-flex flex-wrap gap-3">
+        <Link to="/terms" className="text-reset">Terms of sale</Link>
+        <Link to="/privacy" className="text-reset">Privacy policy</Link>
+        <Link to="/cookie" className="text-reset">Cookie policy</Link>
+        <button type="button" className="btn btn-link p-0 small text-reset text-decoration-none align-baseline" onClick={openCookiePreferences}>Cookie preferences</button>
+      </nav>
+    </Container>
+  </footer>
+);
+
+export default LegalFooter;

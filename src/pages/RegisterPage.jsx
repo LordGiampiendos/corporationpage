@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Form, Button, Container, Alert, Spinner, Card } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import api from '../api/axios';
@@ -18,6 +18,8 @@ const RegisterPage = () => {
   const usernameCheckTimeout = useRef(null);
   const clientId = '608372132439-b6gpetv4i83u76qe3rho3u4t4dfmog24.apps.googleusercontent.com';
   const [profileImage, setProfileImage] = useState(null);
+  const [privacy, setPrivacy] = useState(false);
+  const PRIVACY_MSG = 'Please confirm that you have read the privacy policy.';
 
   const validationSchema = Yup.object({
     username: Yup.string().required('Username required'),
@@ -83,6 +85,10 @@ const RegisterPage = () => {
   };
 
   const handleRegister = async (values) => {
+    if (!privacy) {
+      setError(PRIVACY_MSG);
+      return;
+    }
     setLoading(true);
     setError('');
     setSuccess(false);
@@ -93,6 +99,7 @@ const RegisterPage = () => {
     formData.append('firstName', values.firstName);
     formData.append('lastName', values.lastName);
     formData.append('password', values.password);
+    formData.append('privacyAccepted', 'true');
     if (profileImage) {
       const compressedFile = await compressImage(profileImage);
       if (compressedFile) {
@@ -119,12 +126,17 @@ const RegisterPage = () => {
   };
 
   const handleGoogleLogin = (response) => {
+    if (!privacy) {
+      setError(PRIVACY_MSG);
+      return;
+    }
     setLoading(true);
     setError('');
 
     const { credential } = response;
     api.post('https://servercorporation.pagekite.me/api/users/register-google', {
       tokenId: credential,
+      privacyAccepted: true,
     })
       .then(() => {
         navigate("/login");
@@ -259,6 +271,14 @@ const RegisterPage = () => {
                 )}
               </Form.Group>
 
+              <Form.Check
+                className="mb-3 small"
+                id="privacy"
+                checked={privacy}
+                onChange={(e) => setPrivacy(e.target.checked)}
+                label={<>I have read the <Link to="/privacy" target="_blank">privacy policy</Link> / Ho letto l'informativa privacy</>}
+              />
+
               <Button variant="primary" type="submit" disabled={loading || usernameAvailable === false} className="w-100 mb-3" style={{ borderRadius: '8px', padding: '12px 16px' }}>
                 {loading ? <Spinner animation="border" size="sm" /> : 'Register'}
               </Button>
@@ -271,7 +291,6 @@ const RegisterPage = () => {
             <GoogleLogin
               onSuccess={handleGoogleLogin}
               onError={() => setError('Google Login failed')}
-              useOneTap
               className="btn btn-danger w-100"
             />
           </GoogleOAuthProvider>
