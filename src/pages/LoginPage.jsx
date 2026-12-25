@@ -156,7 +156,6 @@ const LoginPage = () => {
             <GoogleLogin
               onSuccess={handleGoogleLogin}
               onError={() => setError('Google Login failed')}
-              useOneTap
               className="btn btn-danger w-100 mb-3"
               style={{
                 borderRadius: '8px',

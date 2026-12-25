@@ -29,6 +29,9 @@ function App() {
   return (
     <>
       <NavbarComponent />
+      {/* colonna a tutta altezza: il piè di pagina resta in fondo anche nelle pagine corte */}
+      <div className="d-flex flex-column" style={{ minHeight: 'calc(100vh - 55px)' }}>
+      <main className="flex-grow-1">
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/products" element={<ProductListPage />} />
@@ -52,7 +55,9 @@ function App() {
         <Route path="/cookie" element={<CookiePolicy />} />
         <Route path="/terms" element={<TermsOfSale />} />
       </Routes>
+      </main>
       <LegalFooter />
+      </div>
       <CookieConsent />
     </>
   );

@@ -6,14 +6,14 @@ import { LEGAL } from '../legal/legalConfig';
 
 /** Link alle pagine legali in fondo a ogni pagina. */
 const LegalFooter = () => (
-  <footer className="border-top mt-5 py-4 small text-muted bg-light">
+  <footer className="border-top mt-5 py-4 small text-muted bg-light" style={{ fontSize: '0.875rem' }}>
     <Container className="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-center">
       <span>© {new Date().getFullYear()} {LEGAL.titolare.startsWith('[') ? 'Corporation' : LEGAL.titolare}</span>
       <nav className="d-flex flex-wrap gap-3">
         <Link to="/terms" className="text-reset">Terms of sale</Link>
         <Link to="/privacy" className="text-reset">Privacy policy</Link>
         <Link to="/cookie" className="text-reset">Cookie policy</Link>
-        <button type="button" className="btn btn-link p-0 small text-reset text-decoration-none align-baseline" onClick={openCookiePreferences}>Cookie preferences</button>
+        <button type="button" className="btn btn-link p-0 text-reset align-baseline" style={{ fontSize: 'inherit', lineHeight: 'inherit' }} onClick={openCookiePreferences}>Cookie preferences</button>
       </nav>
     </Container>
   </footer>
