@@ -3,6 +3,7 @@ import api from '../api/axios';
 import { Accordion, Container, Row, Col, Card, Spinner, Alert, Button } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
+import { t, currentLocale } from '../i18n';
 const PurchasesPage = () => {
     const [purchases, setPurchases] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -22,7 +23,7 @@ const PurchasesPage = () => {
             setPurchases(sortedPurchases);
             setLoading(false);
         } catch (err) {
-            setError("Error retrieving purchases");
+            setError(t("Error retrieving purchases"));
             setLoading(false);
         }
     }, [authToken]);
@@ -49,7 +50,7 @@ const PurchasesPage = () => {
                 window.location.reload();
             })
             .catch(() => {
-                setError('Error refunding the product!');
+                setError(t("Error refunding the product!"));
                 setIsLoading(null);
             });
     };
@@ -67,7 +68,7 @@ const PurchasesPage = () => {
                 window.location.reload();
             })
             .catch(() => {
-                setError('Error canceling the product!');
+                setError(t("Error canceling the product!"));
                 setIsLoading(null);
             });
     };
@@ -86,7 +87,7 @@ const PurchasesPage = () => {
             setIsLoadingO(null);
             window.location.href = response.data;
         } catch (error) {
-            setError('Error in product payment!');
+            setError(t("Error in product payment!"));
             setIsLoadingO(null);
         }
     };
@@ -96,7 +97,7 @@ const PurchasesPage = () => {
             <Container className="mt-4">
                 <div className="loader">
                     <Spinner animation="border" variant="primary" />
-                    <span className="ms-2">Loading...</span>
+                    <span className="ms-2">{t("Loading...")}</span>
                 </div>
             </Container>
         );
@@ -104,23 +105,20 @@ const PurchasesPage = () => {
 
     return (
         <Container className="my-5">
-            <h2 className="mb-5 text-center">🛒 Your Purchases</h2>
+            <h2 className="mb-5 text-center">{t("🛒 Your Purchases")}</h2>
 
             {error && <Alert variant="danger">{error}</Alert>}
 
             {purchases.length === 0 ? (
-                <Alert variant="info" className="text-center">You have not made any purchases.</Alert>
+                <Alert variant="info" className="text-center">{t("You have not made any purchases.")}</Alert>
             ) : (
                 <Row xs={1} md={2} lg={3} className="g-4">
                     {purchases.map((purchase, key) => (
                         <Col key={purchase.id} className="mb-4">
                             <Card className="shadow-sm">
                                 <Card.Body>
-                                    <Card.Title>
-                                        Order #{purchases.length - key}<br />
-                                        <span style={{ fontSize: '14px', fontWeight: 'normal' }}>
-                                            Number:
-                                            {open[purchase.id] ? (
+                                    <Card.Title>{t("Order #")}{purchases.length - key}<br />
+                                        <span style={{ fontSize: '14px', fontWeight: 'normal' }}>{t("Number:")}{open[purchase.id] ? (
                                                 <span> {purchase.id}</span>
                                             ) : (
                                                 <span> {`${purchase.id.toString().slice(0, 6)}...`}</span>
@@ -131,27 +129,27 @@ const PurchasesPage = () => {
                                             onClick={() => handleToggle(purchase.id)}
                                             style={{ fontSize: '12px', padding: '0' }}
                                         >
-                                            {open[purchase.id] ? 'Show less' : 'Expand'}
+                                            {open[purchase.id] ? t("Show less") : t("Expand")}
                                         </Button>
                                     </Card.Title>
                                     <Card.Text>
-                                        <strong>Total:</strong> {purchase.amount.toFixed(2)}€<br />
-                                        <strong>Date:</strong> {new Date(purchase.purchaseDate).toLocaleDateString()}<br />
-                                        <strong>Status:</strong> {purchase.state}
+                                        <strong>{t("Total:")}</strong> {purchase.amount.toFixed(2)}€<br />
+                                        <strong>{t("Date:")}</strong> {new Date(purchase.purchaseDate).toLocaleDateString(currentLocale())}<br />
+                                        <strong>{t("Status:")}</strong> {purchase.state}
                                     </Card.Text>
 
                                     <Accordion>
                                         <Accordion.Item eventKey={key} >
-                                            <Accordion.Header>Product Details</Accordion.Header>
+                                            <Accordion.Header>{t("Product Details")}</Accordion.Header>
                                             <Accordion.Body>
                                                 {purchase.productPurchases.map((product, index) => (
                                                     <Card key={index} className="mb-3 mt-3 p-2 border-light bg-light">
                                                         <Card.Body>
-                                                            <Card.Subtitle className="mb-2 text-muted">Product {index + 1}</Card.Subtitle>
-                                                            <div><strong>Name:</strong> {product.name}</div>
-                                                            <div><strong>Unit Price:</strong> {product.unitPrice.toFixed(2)}€</div>
-                                                            <div><strong>Quantity:</strong> {product.quantity}</div>
-                                                            <div><strong>Total:</strong> {product.totalPrice.toFixed(2)}€</div>
+                                                            <Card.Subtitle className="mb-2 text-muted">{t("Product")} {index + 1}</Card.Subtitle>
+                                                            <div><strong>{t("Name:")}</strong> {product.name}</div>
+                                                            <div><strong>{t("Unit Price:")}</strong> {product.unitPrice.toFixed(2)}€</div>
+                                                            <div><strong>{t("Quantity:")}</strong> {product.quantity}</div>
+                                                            <div><strong>{t("Total:")}</strong> {product.totalPrice.toFixed(2)}€</div>
                                                         </Card.Body>
                                                     </Card>
                                                 ))}
@@ -171,7 +169,7 @@ const PurchasesPage = () => {
                                                     <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
                                                 </>
                                             ) : (
-                                                'Refund Item'
+                                                t('Refund Item')
                                             )}
                                         </Button>
                                     )}
@@ -188,7 +186,7 @@ const PurchasesPage = () => {
                                                         <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
                                                     </>
                                                 ) : (
-                                                    'Cancel Purchase'
+                                                    t('Cancel Purchase')
                                                 )}
                                             </Button>
                                             <Button
@@ -202,7 +200,7 @@ const PurchasesPage = () => {
                                                         <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
                                                     </>
                                                 ) : (
-                                                    'Pay'
+                                                    t('Pay')
                                                 )}
                                             </Button>
                                         </div>

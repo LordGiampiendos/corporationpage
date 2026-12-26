@@ -4,6 +4,7 @@ import { Button, Table, Container, Card, Row, Col, Spinner, Tooltip, OverlayTrig
 import { useAuth } from '../contexts/AuthContext';
 import { FaTrash, FaCheckCircle } from 'react-icons/fa';
 
+import { t } from '../i18n';
 const PurchaseManagement = () => {
     const [purchases, setPurchases] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -83,7 +84,7 @@ const PurchaseManagement = () => {
             <Container className="mt-4 text-center">
                 <div className="loader">
                     <Spinner animation="border" variant="primary" />
-                    <span className="ms-2">Loading...</span>
+                    <span className="ms-2">{t("Loading...")}</span>
                 </div>
             </Container>
         );
@@ -92,7 +93,7 @@ const PurchaseManagement = () => {
     return (
         <>
             <Container className="mt-5">
-                <h2 className="text-center mb-5">Purchases Management</h2>
+                <h2 className="text-center mb-5">{t("Purchases Management")}</h2>
                 <Row>
                     <Col>
                         <Card className="shadow-lg">
@@ -100,11 +101,11 @@ const PurchaseManagement = () => {
                                 <Table striped bordered hover responsive>
                                     <thead className="bg-dark text-white">
                                         <tr>
-                                            <th>ID</th>
-                                            <th>User ID</th>
-                                            <th>Description</th>
-                                            <th>State</th>
-                                            <th>Actions</th>
+                                            <th>{t("ID")}</th>
+                                            <th>{t("User ID")}</th>
+                                            <th>{t("Description")}</th>
+                                            <th>{t("State")}</th>
+                                            <th>{t("Actions")}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -123,7 +124,7 @@ const PurchaseManagement = () => {
                                                         {purchase.state === 'Paid' && (
                                                             <OverlayTrigger
                                                                 placement="top"
-                                                                overlay={<Tooltip>Verify Purchase</Tooltip>}
+                                                                overlay={<Tooltip>{t("Verify Purchase")}</Tooltip>}
                                                             >
                                                                 <Button
                                                                     variant="success"
@@ -133,21 +134,19 @@ const PurchaseManagement = () => {
                                                                         setSelectedPurchaseId(purchase.id);
                                                                     }}
                                                                 >
-                                                                    <FaCheckCircle className='mb-1' /> Verify
-                                                                </Button>
+                                                                    <FaCheckCircle className='mb-1' /> {t("Verify")}</Button>
                                                             </OverlayTrigger>
                                                         )}
                                                         {user?.role === 'ADMIN' && (
                                                             <OverlayTrigger
                                                                 placement="top"
-                                                                overlay={<Tooltip>Delete Purchase</Tooltip>}
+                                                                overlay={<Tooltip>{t("Delete Purchase")}</Tooltip>}
                                                             >
                                                                 <Button
                                                                     variant="danger"
                                                                     onClick={() => handleDelete(purchase.id)}
                                                                 >
-                                                                    <FaTrash className='mb-1' /> Delete
-                                                                </Button>
+                                                                    <FaTrash className='mb-1' /> {t("Delete")}</Button>
                                                             </OverlayTrigger>
                                                         )}
                                                     </div>
@@ -164,49 +163,41 @@ const PurchaseManagement = () => {
 
             <Modal show={showModal} onHide={cancelDelete}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Confirm Deletion</Modal.Title>
+                    <Modal.Title>{t("Confirm Deletion")}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {loadingDelete ? (
                         <div className="d-flex justify-content-center">
                             <Spinner animation="border" variant="primary" />
-                            <span className="ms-2">Deleting...</span>
+                            <span className="ms-2">{t("Deleting...")}</span>
                         </div>
                     ) : (
-                        <p>Are you sure you want to delete this purchase?</p>
+                        <p>{t("Are you sure you want to delete this purchase?")}</p>
                     )}
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={cancelDelete} disabled={loadingDelete}>
-                        Cancel
-                    </Button>
-                    <Button variant="danger" onClick={confirmDelete} disabled={loadingDelete}>
-                        Confirm
-                    </Button>
+                    <Button variant="secondary" onClick={cancelDelete} disabled={loadingDelete}>{t("Cancel")}</Button>
+                    <Button variant="danger" onClick={confirmDelete} disabled={loadingDelete}>{t("Confirm")}</Button>
                 </Modal.Footer>
             </Modal>
 
             <Modal show={showVerifyModal} onHide={cancelVerify}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Confirm Verification</Modal.Title>
+                    <Modal.Title>{t("Confirm Verification")}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {loadingVerify ? (
                         <div className="d-flex justify-content-center">
                             <Spinner animation="border" variant="primary" />
-                            <span className="ms-2">Verifying...</span>
+                            <span className="ms-2">{t("Verifying...")}</span>
                         </div>
                     ) : (
-                        <p>Are you sure you want to verify this purchase?</p>
+                        <p>{t("Are you sure you want to verify this purchase?")}</p>
                     )}
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={cancelVerify} disabled={loadingVerify}>
-                        Cancel
-                    </Button>
-                    <Button variant="success" onClick={() => handleChangeState(selectedPurchaseId)} disabled={loadingVerify}>
-                        Confirm
-                    </Button>
+                    <Button variant="secondary" onClick={cancelVerify} disabled={loadingVerify}>{t("Cancel")}</Button>
+                    <Button variant="success" onClick={() => handleChangeState(selectedPurchaseId)} disabled={loadingVerify}>{t("Confirm")}</Button>
                 </Modal.Footer>
             </Modal>
         </>

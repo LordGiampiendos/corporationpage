@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Button, Container, Form, Modal } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { COOKIES, SITE } from './legalConfig';
+import { COOKIES, LABELS as L, SITE } from './legalConfig';
 import { readCookieChoice, saveCookieChoice } from './cookieConsent';
+import { currentLocale } from '../i18n';
 
 /**
  * Avviso cookie: il sito usa solo strumenti tecnici, quindi non serve un consenso, ma la scelta viene
@@ -36,33 +37,33 @@ export default function CookieConsent() {
   return (
     <>
       {visible && (
-        <div role="region" aria-label="Avviso cookie" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1080, background: 'rgba(33,37,41,.96)', color: '#fff' }} className="py-3">
+        <div role="region" aria-label={L.consentRegion} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1080, background: 'rgba(33,37,41,.96)', color: '#fff' }} className="py-3">
           <Container className="d-flex flex-column flex-md-row align-items-center gap-3 justify-content-between">
             <span className="small">
               {COOKIES.banner}{' '}
-              <Link to={SITE.cookiePath} className="text-white text-decoration-underline">Cookie policy</Link>
+              <Link to={SITE.cookiePath} className="text-white text-decoration-underline">{L.cookieTitle}</Link>
             </span>
             <div className="d-flex gap-2 flex-shrink-0">
-              <Button size="sm" variant="outline-light" onClick={() => setPrefs(true)}>Preferenze</Button>
-              <Button size="sm" variant="light" onClick={accept}>Ho capito</Button>
+              <Button size="sm" variant="outline-light" onClick={() => setPrefs(true)}>{L.consentPrefs}</Button>
+              <Button size="sm" variant="light" onClick={accept}>{L.consentOk}</Button>
             </div>
           </Container>
         </div>
       )}
       <Modal show={prefs} onHide={() => setPrefs(false)} centered>
-        <Modal.Header closeButton><Modal.Title className="h5">Preferenze cookie</Modal.Title></Modal.Header>
+        <Modal.Header closeButton><Modal.Title className="h5">{L.consentPrefsTitle}</Modal.Title></Modal.Header>
         <Modal.Body className="small">
-          <Form.Check type="switch" id="ck-tech" checked disabled label={<><strong>Tecnici necessari</strong> · sempre attivi</>} />
+          <Form.Check type="switch" id="ck-tech" checked disabled label={<><strong>{L.consentTech}</strong> · {L.consentAlways}</>} />
           <p className="text-muted ms-4">{COOKIES.techSummary}</p>
-          <Form.Check type="switch" id="ck-third" checked disabled label={<><strong>Servizi di terze parti</strong> · solo quando li usi</>} />
+          <Form.Check type="switch" id="ck-third" checked disabled label={<><strong>{L.consentThird}</strong> · {L.consentWhenUsed}</>} />
           <p className="text-muted ms-4">{COOKIES.thirdSummary}</p>
-          <Form.Check type="switch" id="ck-stats" checked={false} disabled label={<><strong>Statistiche e marketing</strong> · non utilizzati</>} />
-          <p className="text-muted ms-4 mb-0">Il sito non usa cookie di analisi, profilazione o pubblicità.</p>
-          {readCookieChoice() && <p className="text-muted mt-3 mb-0">Scelta registrata il {new Date(readCookieChoice().date).toLocaleString('it-IT')}.</p>}
+          <Form.Check type="switch" id="ck-stats" checked={false} disabled label={<><strong>{L.consentStats}</strong> · {L.consentNotUsed}</>} />
+          <p className="text-muted ms-4 mb-0">{L.consentStatsText}</p>
+          {readCookieChoice() && <p className="text-muted mt-3 mb-0">{L.consentSaved} {new Date(readCookieChoice().date).toLocaleString(currentLocale())}.</p>}
         </Modal.Body>
         <Modal.Footer>
-          <Link to={SITE.cookiePath} className="me-auto small" onClick={() => setPrefs(false)}>Leggi la cookie policy</Link>
-          <Button onClick={accept}>Salva</Button>
+          <Link to={SITE.cookiePath} className="me-auto small" onClick={() => setPrefs(false)}>{L.consentRead}</Link>
+          <Button onClick={accept}>{L.consentSave}</Button>
         </Modal.Footer>
       </Modal>
     </>

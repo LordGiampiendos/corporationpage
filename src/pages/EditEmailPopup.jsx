@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
 import api from '../api/axios';
 
+import { t } from '../i18n';
 const EditEmailPopup = ({ show, handleClose, authToken }) => {
   const [newEmail, setNewEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -11,7 +12,7 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
   const handleSubmit = () => {
     setError('');
     if (!newEmail || !password) {
-      setError('Please fill in all fields.');
+      setError(t("Please fill in all fields."));
       return;
     }
     setLoading(true);
@@ -29,7 +30,7 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
       })
       .catch(error => {
         setLoading(false);
-        setError(error.response?.data || 'Error updating email.');
+        setError(error.response?.data || t("Error updating email."));
       });
   };
 
@@ -42,17 +43,17 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
       keyboard={!loading}
     >
       <Modal.Header closeButton={!loading}>
-        <Modal.Title>Edit Email</Modal.Title>
+        <Modal.Title>{t("Edit Email")}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {error && <Alert variant="danger">{error}</Alert>}
 
         <Form>
           <Form.Group controlId="formNewEmail" className="mb-3">
-            <Form.Label>New Email</Form.Label>
+            <Form.Label>{t("New Email")}</Form.Label>
             <Form.Control
               type="email"
-              placeholder="Enter the new email"
+              placeholder={t("Enter the new email")}
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               disabled={loading}
@@ -62,10 +63,10 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
           </Form.Group>
 
           <Form.Group controlId="formPassword" className="mb-3">
-            <Form.Label>Current Password</Form.Label>
+            <Form.Label>{t("Current Password")}</Form.Label>
             <Form.Control
               type="password"
-              placeholder="Enter your current password"
+              placeholder={t("Enter your current password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading}
@@ -75,9 +76,7 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
         </Form>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose} disabled={loading}>
-          Cancel
-        </Button>
+        <Button variant="secondary" onClick={handleClose} disabled={loading}>{t("Cancel")}</Button>
         <Button
           variant="primary"
           onClick={handleSubmit}
@@ -86,10 +85,10 @@ const EditEmailPopup = ({ show, handleClose, authToken }) => {
           {loading ? (
             <>
               <Spinner animation="border" size="sm" role="status" aria-hidden="true" />
-              <span className="ms-2">Loading...</span>
+              <span className="ms-2">{t("Loading...")}</span>
             </>
           ) : (
-            'Save Changes'
+            t('Save Changes')
           )}
         </Button>
       </Modal.Footer>

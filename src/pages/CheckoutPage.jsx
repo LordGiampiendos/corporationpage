@@ -5,6 +5,8 @@ import { FaShoppingCart, FaCheckCircle } from 'react-icons/fa';
 import api from '../api/axios';
 import { useAuth } from '../contexts/AuthContext';
 
+import { t } from '../i18n';
+import { localizeItems } from '../productText';
 const CheckoutPage = () => {
     const { authToken } = useAuth();
     const [cart, setCart] = useState([]);
@@ -21,7 +23,7 @@ const CheckoutPage = () => {
         setLoadingCart(true);
         const storedCart = localStorage.getItem('cart');
         if (storedCart) {
-            setCart(JSON.parse(storedCart));
+            localizeItems(JSON.parse(storedCart)).then(setCart);
         }
 
         if (authToken) {
@@ -29,12 +31,12 @@ const CheckoutPage = () => {
                 headers: { Authorization: `Bearer ${authToken}` }
             })
                 .then(response => {
-                    setCart(response.data);
+                    localizeItems(response.data).then(setCart);
                     localStorage.setItem('cart', JSON.stringify(response.data));
                     setLoadingCart(false);
                 })
                 .catch(() => {
-                    setToastMessage('Error loading the cart.');
+                    setToastMessage(t("Error loading the cart."));
                     setToastVariant('danger');
                     setShowToast(true);
                     setLoadingCart(false);
@@ -56,11 +58,11 @@ const CheckoutPage = () => {
 
     const handlePayment = async () => {
         if (cart.length === 0) {
-            showError('The cart is empty.');
+            showError(t("The cart is empty."));
             return;
         }
         if (!termsAccepted) {
-            showError('Please accept the terms and conditions of sale.');
+            showError(t("Please accept the terms and conditions of sale."));
             return;
         }
 
@@ -76,12 +78,12 @@ const CheckoutPage = () => {
         } catch (error) {
             setLoading(false);
             if (error.response?.status === 400) {
-                showError(typeof error.response.data === 'string' ? error.response.data : 'Invalid cart.');
+                showError(typeof error.response.data === 'string' ? error.response.data : t("Invalid cart."));
                 loadCart();
             } else if (error.response?.status === 401 || error.response?.status === 403) {
-                showError('Session expired. Please log in again.');
+                showError(t("Session expired. Please log in again."));
             } else {
-                showError('Error while creating the payment session.');
+                showError(t("Error while creating the payment session."));
             }
         }
     };
@@ -91,7 +93,7 @@ const CheckoutPage = () => {
             <Container className="mt-4">
                 <div className="loader text-center">
                     <Spinner animation="border" variant="primary" />
-                    <span className="ms-2">Loading...</span>
+                    <span className="ms-2">{t("Loading...")}</span>
                 </div>
             </Container>
         );
@@ -100,21 +102,19 @@ const CheckoutPage = () => {
     return (
         <Container className="my-5">
             <h2 className="mb-5 text-center text-primary d-flex justify-content-center align-items-center" style={{ fontWeight: '700', fontSize: '2.8rem', letterSpacing: '1.5px' }}>
-                <FaShoppingCart style={{ marginRight: '10px' }} />
-                Checkout
-            </h2>
+                <FaShoppingCart style={{ marginRight: '10px' }} />{t("Checkout")}</h2>
 
             {cart.length === 0 ? (
-                <p className="text-center">The cart is empty.</p>
+                <p className="text-center">{t("The cart is empty.")}</p>
             ) : (
                 <>
                     <Table striped bordered hover responsive className="shadow-sm mb-4">
                         <thead>
                             <tr>
-                                <th>Product</th>
-                                <th>Quantity</th>
-                                <th>Unit Price</th>
-                                <th>Total</th>
+                                <th>{t("Product")}</th>
+                                <th>{t("Quantity")}</th>
+                                <th>{t("Unit Price")}</th>
+                                <th>{t("Total")}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -130,8 +130,8 @@ const CheckoutPage = () => {
                     </Table>
 
                     <Card className="p-3 mb-4 text-end shadow-lg rounded" style={{ backgroundColor: '#f8f9fa' }}>
-                        <h4 style={{ fontWeight: '600' }}>Total: <strong>{amount.toFixed(2)} €</strong></h4>
-                        <p><strong>Description:</strong> {description}</p>
+                        <h4 style={{ fontWeight: '600' }}>{t("Total:")} <strong>{amount.toFixed(2)} €</strong></h4>
+                        <p><strong>{t("Description:")}</strong> {description}</p>
                     </Card>
                 </>
             )}
@@ -141,7 +141,7 @@ const CheckoutPage = () => {
                 id="terms"
                 checked={termsAccepted}
                 onChange={(e) => setTermsAccepted(e.target.checked)}
-                label={<>I accept the <Link to="/terms" target="_blank">terms and conditions of sale</Link> and I have read the <Link to="/privacy" target="_blank">privacy policy</Link>.</>}
+                label={<>{t("I accept the")} <Link to="/terms" target="_blank">{t("terms and conditions of sale")}</Link> {t("and I have read the")} <Link to="/privacy" target="_blank">{t("privacy policy")}</Link>.</>}
             />
 
             <Button
@@ -153,7 +153,7 @@ const CheckoutPage = () => {
                 onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 12px rgba(40,167,69,0.6)'}
                 onMouseLeave={e => e.currentTarget.style.boxShadow = '0 2px 6px rgba(40,167,69,0.3)'}
             >
-                <div className='d-flex justify-content-center align-items-center'>{loading ? <Spinner animation="border" size="sm" /> : <><FaCheckCircle className="me-2" /> Pay</>}</div>
+                <div className='d-flex justify-content-center align-items-center'>{loading ? <Spinner animation="border" size="sm" /> : <><FaCheckCircle className="me-2" /> {t("Pay")}</>}</div>
             </Button>
 
             <Toast

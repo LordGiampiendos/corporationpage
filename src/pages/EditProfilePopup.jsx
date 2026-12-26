@@ -3,6 +3,7 @@ import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
 import api from '../api/axios';
 import imageCompression from 'browser-image-compression';
 
+import { t } from '../i18n';
 const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
   const [firstName, setFirstName] = useState(user.user.firstName);
   const [lastName, setLastName] = useState(user.user.lastName);
@@ -37,7 +38,7 @@ const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
 
   const handleSubmit = async () => {
     if (!firstName || !lastName) {
-      setError("First Name and Last Name are required.");
+      setError(t("First Name and Last Name are required."));
       setLoading(false);
       return;
     }
@@ -69,51 +70,51 @@ const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
       })
       .catch(error => {
         setLoading(false);
-        setError(error.response?.data || 'Error updating profile.');
+        setError(error.response?.data || t("Error updating profile."));
       });
   };
 
   return (
     <Modal show={show} onHide={handleClose} centered>
       <Modal.Header closeButton>
-        <Modal.Title>Edit Profile</Modal.Title>
+        <Modal.Title>{t("Edit Profile")}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {error && <Alert variant="danger">{error}</Alert>}
 
         <Form>
           <Form.Group controlId="formFirstName">
-            <Form.Label>First Name</Form.Label>
+            <Form.Label>{t("First Name")}</Form.Label>
             <Form.Control
               type="text"
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              placeholder="Enter your first name"
+              placeholder={t("Enter your first name")}
             />
           </Form.Group>
 
           <Form.Group controlId="formLastName">
-            <Form.Label>Last Name</Form.Label>
+            <Form.Label>{t("Last Name")}</Form.Label>
             <Form.Control
               type="text"
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              placeholder="Enter your last name"
+              placeholder={t("Enter your last name")}
             />
           </Form.Group>
 
           <Form.Group controlId="formPhoneNumber">
-            <Form.Label>Phone Number</Form.Label>
+            <Form.Label>{t("Phone Number")}</Form.Label>
             <Form.Control
               type="text"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="Enter your phone number"
+              placeholder={t("Enter your phone number")}
             />
           </Form.Group>
 
           <Form.Group controlId="formImage">
-            <Form.Label>Profile Image</Form.Label>
+            <Form.Label>{t("Profile Image")}</Form.Label>
             <Form.Control
               id="imageInput"
               type="file"
@@ -136,22 +137,20 @@ const EditProfilePopup = ({ show, handleClose, user, authToken }) => {
                     setImage(null);
                     setImgUrl(null);
                   }}
-                >
-                  Remove Image
-                </Button>
+                >{t("Remove Image")}</Button>
               </div>
             )}
           </Form.Group>
         </Form>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose}>Cancel</Button>
+        <Button variant="secondary" onClick={handleClose}>{t("Cancel")}</Button>
         <Button
           variant="primary"
           onClick={handleSubmit}
           disabled={loading}
         >
-          {loading ? <Spinner animation="border" size="sm" /> : 'Save Changes'}
+          {loading ? <Spinner animation="border" size="sm" /> : t('Save Changes')}
         </Button>
       </Modal.Footer>
     </Modal>

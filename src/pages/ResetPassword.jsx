@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Form, Alert, Spinner, Card } from 'react-bootstrap';
 import api from '../api/axios';
 
+import { t } from '../i18n';
 const ResetPassword = () => {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
@@ -22,7 +23,7 @@ const ResetPassword = () => {
         setError('');
 
         if (newPassword !== confirmPassword) {
-            setError('Passwords do not match.');
+            setError(t("Passwords do not match."));
             setLoading(false);
             return;
         }
@@ -41,23 +42,23 @@ const ResetPassword = () => {
 
     useEffect(() => {
         if (!token) {
-            setError('Invalid token.');
+            setError(t("Invalid token."));
         }
     }, [token]);
 
     return (
         <Container className="mt-5 d-flex justify-content-center">
             <Card className="shadow-lg p-4 w-100" style={{ maxWidth: '400px', borderRadius: '10px' }}>
-                <h2 className="text-center mb-4" style={{ fontFamily: 'Roboto, sans-serif' }}>Reset Your Password</h2>
+                <h2 className="text-center mb-4" style={{ fontFamily: 'Roboto, sans-serif' }}>{t("Reset Your Password")}</h2>
 
                 <Row className="justify-content-center">
                     <Col>
                         <Form onSubmit={handleSubmit}>
                             <Form.Group controlId="newPassword" className="mb-3">
-                                <Form.Label>New Password</Form.Label>
+                                <Form.Label>{t("New Password")}</Form.Label>
                                 <Form.Control
                                     type="password"
-                                    placeholder="Enter your new password"
+                                    placeholder={t("Enter your new password")}
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     required
@@ -70,10 +71,10 @@ const ResetPassword = () => {
                             </Form.Group>
 
                             <Form.Group controlId="confirmPassword" className="mb-3">
-                                <Form.Label>Confirm Password</Form.Label>
+                                <Form.Label>{t("Confirm Password")}</Form.Label>
                                 <Form.Control
                                     type="password"
-                                    placeholder="Confirm your password"
+                                    placeholder={t("Confirm your password")}
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     required
@@ -105,10 +106,10 @@ const ResetPassword = () => {
                                 {loading ? (
                                     <>
                                         <Spinner animation="border" size="sm" />
-                                        <span className="ms-2">Resetting...</span>
+                                        <span className="ms-2">{t("Resetting...")}</span>
                                     </>
                                 ) : (
-                                    'Reset Password'
+                                    t('Reset Password')
                                 )}
                             </Button>
                         </Form>
@@ -116,9 +117,7 @@ const ResetPassword = () => {
                 </Row>
 
                 <div className="text-center mt-4">
-                    <a href="/login" className="text-muted" style={{ fontSize: '14px' }}>
-                        Remembered your password? Log in
-                    </a>
+                    <a href="/login" className="text-muted" style={{ fontSize: '14px' }}>{t("Remembered your password? Log in")}</a>
                 </div>
             </Card>
         </Container>

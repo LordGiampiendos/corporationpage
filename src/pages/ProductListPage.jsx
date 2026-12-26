@@ -6,6 +6,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { Formik, Field, Form as FormikForm, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 
+import { t } from '../i18n';
+import ProductTranslationFields from '../components/ProductTranslationFields';
+import { productName, translationFormValues } from '../productText';
 const ProductListPage = () => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
@@ -21,10 +24,14 @@ const ProductListPage = () => {
   const { user, authToken } = useAuth();
 
   const productValidationSchema = Yup.object({
-    name: Yup.string().required('Name is required'),
-    price: Yup.number().required('Price is required').positive('Price must be positive'),
-    demoUrl: Yup.string().url('Invalid URL').required('Demo URL is required'),
-    tags: Yup.string().required('Tags are required')
+    name: Yup.string().required(t("Name is required")),
+    price: Yup.number().required(t("Price is required")).positive(t("Price must be positive")),
+    demoUrl: Yup.string().url(t("Invalid URL")).required(t("Demo URL is required")),
+    tags: Yup.string().required(t("Tags are required")),
+    translations: Yup.object(Object.fromEntries(['it', 'es', 'fr', 'ru', 'zh'].map((l) => [l, Yup.object({
+      name: Yup.string().max(100, t("Too long")),
+      description: Yup.string().max(2000, t("Too long"))
+    })])))
   });
 
   function ProductIframe({ demoUrl }) {
@@ -32,13 +39,16 @@ const ProductListPage = () => {
 
     useEffect(() => {
       const iframe = iframeRef.current;
-      if (iframe) {
-        const origin = new URL(demoUrl).origin;
+      if (iframe && demoUrl) {
+        let origin;
+        try { origin = new URL(demoUrl).origin; } catch { return; }
         iframe.onload = () => {
           iframe.contentWindow?.postMessage({ type: "HIDE_COOKIES_BANNER" }, origin);
         };
       }
     }, [demoUrl]);
+
+    if (!demoUrl) return null;
 
     return (
       <iframe
@@ -46,7 +56,7 @@ const ProductListPage = () => {
         src={demoUrl}
         width="100%"
         height="100%"
-        title="Product Demo"
+        title={t("Product Demo")}
         style={{ border: '1px solid #ddd', borderRadius: '8px' }}
       />
     );
@@ -60,7 +70,7 @@ const ProductListPage = () => {
         setLoading(false);
       })
       .catch(err => {
-        setError('An error occurred while fetching the data.');
+        setError(t("An error occurred while fetching the data."));
         setLoading(false);
       });
   }, []);
@@ -71,7 +81,7 @@ const ProductListPage = () => {
 
     if (query) {
       const filtered = products.filter(product =>
-        product.name.toLowerCase().includes(query.toLowerCase())
+        (product.name.toLowerCase().includes(query.toLowerCase()) || productName(product).toLowerCase().includes(query.toLowerCase()))
       );
       setFilteredProducts(filtered);
     } else {
@@ -90,7 +100,7 @@ const ProductListPage = () => {
         setIsDeletingProduct(null);
       })
       .catch(err => {
-        setError('Error occurred while deleting the product.');
+        setError(t("Error occurred while deleting the product."));
         setIsDeletingProduct(null);
       });
   };
@@ -116,7 +126,7 @@ const ProductListPage = () => {
         setIsAddingProduct(false);
       })
       .catch(err => {
-        setError('Error occurred while adding the product.');
+        setError(t("Error occurred while adding the product."));
         setIsAddingProduct(false);
       });
   };
@@ -136,7 +146,7 @@ const ProductListPage = () => {
         setIsUpdatingProduct(false);
       })
       .catch(err => {
-        setError('Error occurred while updating the product.');
+        setError(t("Error occurred while updating the product."));
         setIsUpdatingProduct(false);
       });
   };
@@ -149,7 +159,7 @@ const ProductListPage = () => {
       <Container className="mt-4">
         <div className="loader">
           <Spinner animation="border" variant="primary" />
-          <span className="ms-2">Loading...</span>
+          <span className="ms-2">{t("Loading...")}</span>
         </div>
       </Container>
     );
@@ -165,12 +175,12 @@ const ProductListPage = () => {
 
   return (
     <Container className="mt-5">
-      <h2 className="text-center mb-5">Product List</h2>
+      <h2 className="text-center mb-5">{t("Product List")}</h2>
 
       <Form className="mb-4">
         <Form.Control
           type="text"
-          placeholder="Search by product name"
+          placeholder={t("Search by product name")}
           value={searchQuery}
           onChange={handleSearchChange}
         />
@@ -184,7 +194,7 @@ const ProductListPage = () => {
             className="mb-4"
             disabled={isAddingProduct}
           >
-            {isAddingProduct ? <Spinner animation="border" size="sm" /> : 'Add Product'}
+            {isAddingProduct ? <Spinner animation="border" size="sm" /> : t('Add Product')}
           </Button>
         </div>
       ) : null}
@@ -195,7 +205,7 @@ const ProductListPage = () => {
             <Col key={product.id} xs={12} sm={6} md={4} lg={3} className="mb-4">
               <div className="product-card">
                 <Link to={`/product/${product.id}`} className="text-decoration-none">
-                  <h5>{product.name}</h5>
+                  <h5>{productName(product)}</h5>
                 </Link>
                 <div className="d-flex justify-content-between mt-4">
                   {user?.role === 'ADMIN' || user?.role === 'TECHNICIAN' ? (
@@ -205,16 +215,14 @@ const ProductListPage = () => {
                         size="sm"
                         onClick={() => handleUpdate(product)}
                         disabled={isUpdatingProduct}
-                      >
-                        Update
-                      </Button>
+                      >{t("Update")}</Button>
                       <Button
                         variant="danger"
                         size="sm"
                         onClick={() => handleDelete(product.id)}
                         disabled={isDeletingProduct}
                       >
-                        {isDeletingProduct === product.id ? <Spinner animation="border" size="sm" /> : 'Delete'}
+                        {isDeletingProduct === product.id ? <Spinner animation="border" size="sm" /> : t('Delete')}
                       </Button>
                     </>
                   ) : null}
@@ -225,14 +233,14 @@ const ProductListPage = () => {
           ))
         ) : (
           <Col xs={12}>
-            <Alert variant="info">No products found.</Alert>
+            <Alert variant="info">{t("No products found.")}</Alert>
           </Col>
         )}
       </Row>
 
       <Modal show={showAddModal} onHide={handleCloseAddModal}>
         <Modal.Header closeButton>
-          <Modal.Title>Add Product</Modal.Title>
+          <Modal.Title>{t("Add Product")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Formik
@@ -241,7 +249,8 @@ const ProductListPage = () => {
               description: '',
               price: '',
               demoUrl: '',
-              tags: ''
+              tags: '',
+              translations: translationFormValues(null)
             }}
             validationSchema={productValidationSchema}
             onSubmit={handleAddSubmit}
@@ -249,7 +258,7 @@ const ProductListPage = () => {
             {({ handleChange, handleBlur, values, touched, errors }) => (
               <FormikForm>
                 <Form.Group controlId="name">
-                  <Form.Label>Name</Form.Label>
+                  <Form.Label>{t("Name (English)")}</Form.Label>
                   <Field
                     type="text"
                     name="name"
@@ -259,7 +268,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="description">
-                  <Form.Label>Description</Form.Label>
+                  <Form.Label>{t("Description (English)")}</Form.Label>
                   <Field
                     as="textarea"
                     rows={3}
@@ -270,7 +279,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="price">
-                  <Form.Label>Price</Form.Label>
+                  <Form.Label>{t("Price")}</Form.Label>
                   <Field
                     type="number"
                     name="price"
@@ -280,7 +289,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="demoUrl">
-                  <Form.Label>Demo URL</Form.Label>
+                  <Form.Label>{t("Demo URL")}</Form.Label>
                   <Field
                     type="text"
                     name="demoUrl"
@@ -290,7 +299,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="tags">
-                  <Form.Label>Tags</Form.Label>
+                  <Form.Label>{t("Tags")}</Form.Label>
                   <Field
                     type="text"
                     name="tags"
@@ -299,10 +308,12 @@ const ProductListPage = () => {
                   <ErrorMessage name="tags" component="div" className="invalid-feedback" />
                 </Form.Group>
 
+                <ProductTranslationFields />
+
                 <div className="d-flex justify-content-between mt-4">
-                  <Button variant="secondary" onClick={handleCloseAddModal}>Close</Button>
+                  <Button variant="secondary" onClick={handleCloseAddModal}>{t("Close")}</Button>
                   <Button variant="primary" type="submit" disabled={isAddingProduct}>
-                    {isAddingProduct ? <Spinner animation="border" size="sm" /> : 'Add'}
+                    {isAddingProduct ? <Spinner animation="border" size="sm" /> : t('Add')}
                   </Button>
                 </div>
               </FormikForm>
@@ -313,7 +324,7 @@ const ProductListPage = () => {
 
       <Modal show={showUpdateModal} onHide={handleCloseUpdateModal}>
         <Modal.Header closeButton>
-          <Modal.Title>Update Product</Modal.Title>
+          <Modal.Title>{t("Update Product")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Formik
@@ -322,7 +333,8 @@ const ProductListPage = () => {
               description: selectedProduct?.description || '',
               price: selectedProduct?.price || '',
               demoUrl: selectedProduct?.demoUrl || '',
-              tags: selectedProduct?.tags || ''
+              tags: selectedProduct?.tags || '',
+              translations: translationFormValues(selectedProduct)
             }}
             validationSchema={productValidationSchema}
             onSubmit={handleUpdateSubmit}
@@ -330,7 +342,7 @@ const ProductListPage = () => {
             {({ handleChange, handleBlur, values, touched, errors }) => (
               <FormikForm>
                 <Form.Group controlId="name">
-                  <Form.Label>Name</Form.Label>
+                  <Form.Label>{t("Name (English)")}</Form.Label>
                   <Field
                     type="text"
                     name="name"
@@ -340,7 +352,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="description">
-                  <Form.Label>Description</Form.Label>
+                  <Form.Label>{t("Description (English)")}</Form.Label>
                   <Field
                     as="textarea"
                     rows={3}
@@ -351,7 +363,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="price">
-                  <Form.Label>Price</Form.Label>
+                  <Form.Label>{t("Price")}</Form.Label>
                   <Field
                     type="number"
                     name="price"
@@ -361,7 +373,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="demoUrl">
-                  <Form.Label>Demo URL</Form.Label>
+                  <Form.Label>{t("Demo URL")}</Form.Label>
                   <Field
                     type="text"
                     name="demoUrl"
@@ -371,7 +383,7 @@ const ProductListPage = () => {
                 </Form.Group>
 
                 <Form.Group controlId="tags">
-                  <Form.Label>Tags</Form.Label>
+                  <Form.Label>{t("Tags")}</Form.Label>
                   <Field
                     type="text"
                     name="tags"
@@ -380,10 +392,12 @@ const ProductListPage = () => {
                   <ErrorMessage name="tags" component="div" className="invalid-feedback" />
                 </Form.Group>
 
+                <ProductTranslationFields />
+
                 <div className="d-flex justify-content-between mt-4">
-                  <Button variant="secondary" onClick={handleCloseUpdateModal}>Close</Button>
+                  <Button variant="secondary" onClick={handleCloseUpdateModal}>{t("Close")}</Button>
                   <Button variant="primary" type="submit" disabled={isUpdatingProduct}>
-                    {isUpdatingProduct ? <Spinner animation="border" size="sm" /> : 'Update'}
+                    {isUpdatingProduct ? <Spinner animation="border" size="sm" /> : t('Update')}
                   </Button>
                 </div>
               </FormikForm>

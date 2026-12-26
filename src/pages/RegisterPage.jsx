@@ -7,6 +7,7 @@ import api from '../api/axios';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import imageCompression from 'browser-image-compression';
 
+import { t } from '../i18n';
 const RegisterPage = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -19,14 +20,14 @@ const RegisterPage = () => {
   const clientId = '608372132439-b6gpetv4i83u76qe3rho3u4t4dfmog24.apps.googleusercontent.com';
   const [profileImage, setProfileImage] = useState(null);
   const [privacy, setPrivacy] = useState(false);
-  const PRIVACY_MSG = 'Please confirm that you have read the privacy policy.';
+  const PRIVACY_MSG = t('Please confirm that you have read the privacy policy.');
 
   const validationSchema = Yup.object({
-    username: Yup.string().required('Username required'),
-    email: Yup.string().email('Invalid email').required('Email required'),
-    password: Yup.string().required('Password required'),
-    firstName: Yup.string().required('First name required'),
-    lastName: Yup.string().required('Last name required')
+    username: Yup.string().required(t("Username required")),
+    email: Yup.string().email(t("Invalid email")).required(t("Email required")),
+    password: Yup.string().required(t("Password required")),
+    firstName: Yup.string().required(t("First name required")),
+    lastName: Yup.string().required(t("Last name required"))
   });
 
   const handleImageRemove = (setFieldValue) => {
@@ -119,7 +120,7 @@ const RegisterPage = () => {
         navigate('/login');
       }
     } catch (error) {
-      setError(error.response?.data || 'Registration failed. Please try again.');
+      setError(error.response?.data || t("Registration failed. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -143,7 +144,7 @@ const RegisterPage = () => {
         setLoading(false);
       })
       .catch(error => {
-        setError(error.response?.data || 'Registration failed. Please try again.');
+        setError(error.response?.data || t("Registration failed. Please try again."));
         setLoading(false);
       })
   }
@@ -151,10 +152,10 @@ const RegisterPage = () => {
   return (
     <Container className="mt-5 d-flex justify-content-center">
       <Card className="shadow-lg p-4 w-100" style={{ maxWidth: '500px', borderRadius: '10px' }}>
-        <h2 className="text-center mb-4" style={{ fontFamily: 'Roboto, sans-serif' }}>Create an Account</h2>
+        <h2 className="text-center mb-4" style={{ fontFamily: 'Roboto, sans-serif' }}>{t("Create an Account")}</h2>
 
         {error && <Alert variant="danger">{error}</Alert>}
-        {success && <Alert variant="success">Registration successful! Redirecting to login page...</Alert>}
+        {success && <Alert variant="success">{t("Registration successful! Redirecting to login page...")}</Alert>}
 
         <Formik
           initialValues={{
@@ -171,7 +172,7 @@ const RegisterPage = () => {
           {({ handleSubmit, handleChange, values, errors, touched, setFieldValue }) => (
             <Form noValidate onSubmit={handleSubmit}>
               <Form.Group className="mb-3">
-                <Form.Label>Username</Form.Label>
+                <Form.Label>{t("Username")}</Form.Label>
                 <Form.Control
                   type="text"
                   name="username"
@@ -182,76 +183,76 @@ const RegisterPage = () => {
                   }}
                   isInvalid={(touched.username && errors.username) || (usernameAvailable === false)}
                   isValid={usernameAvailable === true && !errors.username}
-                  placeholder="Choose a username"
+                  placeholder={t("Choose a username")}
                   style={{ borderRadius: '8px', padding: '12px 16px' }}
                 />
                 <Form.Control.Feedback type="invalid">
-                  {errors.username || (usernameAvailable === false && 'Username is already taken')}
+                  {errors.username || (usernameAvailable === false && t("Username is already taken"))}
                 </Form.Control.Feedback>
-                {checkingUsername && <Form.Text className="text-muted">Checking availability...</Form.Text>}
+                {checkingUsername && <Form.Text className="text-muted">{t("Checking availability...")}</Form.Text>}
                 {usernameAvailable === true && !errors.username && (
-                  <Form.Text className="text-success">Username available ✅</Form.Text>
+                  <Form.Text className="text-success">{t("Username available ✅")}</Form.Text>
                 )}
               </Form.Group>
 
               <Form.Group className="mb-3">
-                <Form.Label>Email</Form.Label>
+                <Form.Label>{t("Email")}</Form.Label>
                 <Form.Control
                   type="email"
                   name="email"
                   value={values.email}
                   onChange={handleChange}
                   isInvalid={touched.email && errors.email}
-                  placeholder="Enter your email"
+                  placeholder={t("Enter your email")}
                   style={{ borderRadius: '8px', padding: '12px 16px' }}
                 />
                 <Form.Control.Feedback type="invalid">{errors.email}</Form.Control.Feedback>
               </Form.Group>
 
               <Form.Group className="mb-3">
-                <Form.Label>Password</Form.Label>
+                <Form.Label>{t("Password")}</Form.Label>
                 <Form.Control
                   type="password"
                   name="password"
                   value={values.password}
                   onChange={handleChange}
                   isInvalid={touched.password && errors.password}
-                  placeholder="Create a password"
+                  placeholder={t("Create a password")}
                   style={{ borderRadius: '8px', padding: '12px 16px' }}
                 />
                 <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
               </Form.Group>
 
               <Form.Group className="mb-3">
-                <Form.Label>First Name</Form.Label>
+                <Form.Label>{t("First Name")}</Form.Label>
                 <Form.Control
                   type="text"
                   name="firstName"
                   value={values.firstName}
                   onChange={handleChange}
                   isInvalid={touched.firstName && errors.firstName}
-                  placeholder="Enter your first name"
+                  placeholder={t("Enter your first name")}
                   style={{ borderRadius: '8px', padding: '12px 16px' }}
                 />
                 <Form.Control.Feedback type="invalid">{errors.firstName}</Form.Control.Feedback>
               </Form.Group>
 
               <Form.Group className="mb-3">
-                <Form.Label>Last Name</Form.Label>
+                <Form.Label>{t("Last Name")}</Form.Label>
                 <Form.Control
                   type="text"
                   name="lastName"
                   value={values.lastName}
                   onChange={handleChange}
                   isInvalid={touched.lastName && errors.lastName}
-                  placeholder="Enter your last name"
+                  placeholder={t("Enter your last name")}
                   style={{ borderRadius: '8px', padding: '12px 16px' }}
                 />
                 <Form.Control.Feedback type="invalid">{errors.lastName}</Form.Control.Feedback>
               </Form.Group>
 
               <Form.Group className="mb-3">
-                <Form.Label>Profile Picture (optional)</Form.Label>
+                <Form.Label>{t("Profile Picture (optional)")}</Form.Label>
                 <Form.Control
                   id="imageInput"
                   type="file"
@@ -266,7 +267,7 @@ const RegisterPage = () => {
                 {profileImage && (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '10px' }}>
                     <img src={URL.createObjectURL(profileImage)} alt="preview" style={{ width: '100px', height: '100px', borderRadius: '50%', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)' }} />
-                    <Button variant="danger" className="mt-2" onClick={() => handleImageRemove(setFieldValue)}>Remove Image</Button>
+                    <Button variant="danger" className="mt-2" onClick={() => handleImageRemove(setFieldValue)}>{t("Remove Image")}</Button>
                   </div>
                 )}
               </Form.Group>
@@ -276,11 +277,11 @@ const RegisterPage = () => {
                 id="privacy"
                 checked={privacy}
                 onChange={(e) => setPrivacy(e.target.checked)}
-                label={<>I have read the <Link to="/privacy" target="_blank">privacy policy</Link> / Ho letto l'informativa privacy</>}
+                label={<>{t("I have read the")} <Link to="/privacy" target="_blank">{t("privacy policy")}</Link></>}
               />
 
               <Button variant="primary" type="submit" disabled={loading || usernameAvailable === false} className="w-100 mb-3" style={{ borderRadius: '8px', padding: '12px 16px' }}>
-                {loading ? <Spinner animation="border" size="sm" /> : 'Register'}
+                {loading ? <Spinner animation="border" size="sm" /> : t('Register')}
               </Button>
             </Form>
           )}
@@ -290,14 +291,14 @@ const RegisterPage = () => {
           <GoogleOAuthProvider clientId={clientId}>
             <GoogleLogin
               onSuccess={handleGoogleLogin}
-              onError={() => setError('Google Login failed')}
+              onError={() => setError(t("Google Login failed"))}
               className="btn btn-danger w-100"
             />
           </GoogleOAuthProvider>
         </div>
 
         <div className="text-center mt-3">
-          <span>Already have an account? <a href="/login">Log In</a></span>
+          <span>{t("Already have an account?")} <a href="/login">{t("Log In")}</a></span>
         </div>
       </Card>
     </Container>

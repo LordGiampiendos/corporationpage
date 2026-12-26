@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Container, Row, Col, Button, Form, Alert, Spinner, Card } from 'react-bootstrap';
 import api from '../api/axios';
 
+import { t } from '../i18n';
 const ForgotPassword = () => {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
@@ -23,7 +24,7 @@ const ForgotPassword = () => {
                 setLoading(false);
             })
             .catch(error => {
-                setError(error.response?.data || 'An error occurred. Please try again.');
+                setError(error.response?.data || t("An error occurred. Please try again."));
                 setLoading(false);
             })
     };
@@ -31,16 +32,16 @@ const ForgotPassword = () => {
     return (
         <Container className="mt-5 d-flex justify-content-center">
             <Card className="shadow-lg p-4 w-100" style={{ maxWidth: '400px', borderRadius: '10px' }}>
-                <h2 className="text-center mb-4" style={{ fontFamily: 'Roboto, sans-serif' }}>Recover Your Password</h2>
+                <h2 className="text-center mb-4" style={{ fontFamily: 'Roboto, sans-serif' }}>{t("Recover Your Password")}</h2>
 
                 <Row className="justify-content-center">
                     <Col>
                         <Form onSubmit={handleSubmit}>
                             <Form.Group controlId="email" className="mb-3">
-                                <Form.Label>Email</Form.Label>
+                                <Form.Label>{t("Email")}</Form.Label>
                                 <Form.Control
                                     type="email"
-                                    placeholder="Enter your email"
+                                    placeholder={t("Enter your email")}
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
@@ -72,10 +73,10 @@ const ForgotPassword = () => {
                                 {loading ? (
                                     <>
                                         <Spinner animation="border" size="sm" />
-                                        <span className="ms-2">Sending...</span>
+                                        <span className="ms-2">{t("Sending...")}</span>
                                     </>
                                 ) : (
-                                    'Send Email'
+                                    t('Send Email')
                                 )}
                             </Button>
                         </Form>
@@ -83,9 +84,7 @@ const ForgotPassword = () => {
                 </Row>
 
                 <div className="text-center mt-4">
-                    <a href="/login" className="text-muted" style={{ fontSize: '14px' }}>
-                        Remembered your password? Log in
-                    </a>
+                    <a href="/login" className="text-muted" style={{ fontSize: '14px' }}>{t("Remembered your password? Log in")}</a>
                 </div>
             </Card>
         </Container>

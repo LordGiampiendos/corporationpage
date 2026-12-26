@@ -4,6 +4,8 @@ import api from '../api/axios';
 import { Container, Badge, Form, Button, Alert, Card, Col, Image, Spinner, Row } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
+import { t } from '../i18n';
+import { productName, productDescription } from '../productText';
 const ProductDetailPage = () => {
     const { id } = useParams();
     const [product, setProduct] = useState(null);
@@ -39,7 +41,7 @@ const ProductDetailPage = () => {
                 sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
                 width="100%"
                 height="100%"
-                title="Product Demo"
+                title={t("Product Demo")}
                 style={{ border: '1px solid #ddd', borderRadius: '8px' }}
             />
         );
@@ -72,7 +74,7 @@ const ProductDetailPage = () => {
                     setCommentContent('');
                 }
             } catch (err) {
-                setErrorMessage('Error loading data.');
+                setErrorMessage(t("Error loading data."));
             } finally {
                 setLoading(false);
             }
@@ -94,7 +96,7 @@ const ProductDetailPage = () => {
             setLoadingSubmit(false);
             window.location.reload();
         } catch (error) {
-            setErrorMessage('You cannot comment because you have not purchased this product.');
+            setErrorMessage(t("You cannot comment because you have not purchased this product."));
             setLoadingSubmit(false);
         }
     };
@@ -111,7 +113,7 @@ const ProductDetailPage = () => {
             setLoadingSubmit(false);
             window.location.reload();
         } catch (error) {
-            setErrorMessage('Error updating comment.');
+            setErrorMessage(t("Error updating comment."));
             setLoadingSubmit(false);
         }
     };
@@ -125,7 +127,7 @@ const ProductDetailPage = () => {
             setLoadingDelete(false);
             window.location.reload();
         } catch (error) {
-            setErrorMessage('Error deleting comment.');
+            setErrorMessage(t("Error deleting comment."));
             setLoadingDelete(false);
         }
     };
@@ -138,12 +140,12 @@ const ProductDetailPage = () => {
                 { headers: { Authorization: `Bearer ${authToken}` } }
             )
                 .then(() => {
-                    setSuccessMessage('Product added to cart!');
+                    setSuccessMessage(t("Product added to cart!"));
                     setErrorMessage('');
                     setIsLoading(prev => ({ ...prev, cart: false }));
                 })
                 .catch(() => {
-                    setErrorMessage('Error adding product!');
+                    setErrorMessage(t("Error adding product!"));
                     setSuccessMessage('');
                     setIsLoading(prev => ({ ...prev, cart: false }));
                 });
@@ -153,10 +155,10 @@ const ProductDetailPage = () => {
 
             if (productIndex === -1) {
                 cart.push({ id, name: product.name, price: product.price, quantity: 1 });
-                setSuccessMessage('Product added to cart!');
+                setSuccessMessage(t("Product added to cart!"));
             } else {
                 cart[productIndex].quantity += 1;
-                setSuccessMessage('Product quantity updated in cart!');
+                setSuccessMessage(t("Product quantity updated in cart!"));
             }
 
             localStorage.setItem('cart', JSON.stringify(cart));
@@ -168,7 +170,7 @@ const ProductDetailPage = () => {
     const handleAddToWishlist = async () => {
         setIsLoading(prev => ({ ...prev, wishlist: true }));
         if (!authToken) {
-            setErrorMessage('You need to be logged in to add to wishlist.');
+            setErrorMessage(t("You need to be logged in to add to wishlist."));
             setSuccessMessage('');
             setIsLoading(prev => ({ ...prev, wishlist: false }));
             return;
@@ -180,11 +182,11 @@ const ProductDetailPage = () => {
                 formData,
                 { headers: { Authorization: `Bearer ${authToken}` } }
             );
-            setSuccessMessage('Product added to wishlist!');
+            setSuccessMessage(t("Product added to wishlist!"));
             setErrorMessage('');
             setIsLoading(prev => ({ ...prev, wishlist: false }));
         } catch (error) {
-            setErrorMessage('Error adding product!');
+            setErrorMessage(t("Error adding product!"));
             setSuccessMessage('');
             setIsLoading(prev => ({ ...prev, wishlist: false }));
         }
@@ -195,13 +197,13 @@ const ProductDetailPage = () => {
             <Container className="mt-4">
                 <div className="loader">
                     <Spinner animation="border" variant="primary" />
-                    <span className="ms-2">Loading...</span>
+                    <span className="ms-2">{t("Loading...")}</span>
                 </div>
             </Container>
         );
     }
 
-    if (!product) return <Container>Product not found.</Container>;
+    if (!product) return <Container>{t("Product not found.")}</Container>;
 
     return (
         <Container className="mt-5">
@@ -209,15 +211,13 @@ const ProductDetailPage = () => {
                 <Col md={8} lg={6}>
                     <Card className="shadow-sm">
                         <Card.Body>
-                            <Card.Title as="h2" className="fw-bold text-center">{product.name}</Card.Title>
-                            <Card.Text className="text-center mt-3">{product.description}</Card.Text>
+                            <Card.Title as="h2" className="fw-bold text-center">{productName(product)}</Card.Title>
+                            <Card.Text className="text-center mt-3">{productDescription(product)}</Card.Text>
                             <Card.Text className="text-center fs-4 fw-bold">€{product.price}</Card.Text>
                             {product.demoUrl && (
                                 <div className="text-center">
                                     <ProductIframe key={product.id} demoUrl={product.demoUrl} />
-                                    <Button variant="link" href={product.demoUrl} target="_blank" rel="noopener noreferrer">
-                                        Go to demo
-                                    </Button>
+                                    <Button variant="link" href={product.demoUrl} target="_blank" rel="noopener noreferrer">{t("Go to demo")}</Button>
                                 </div>
                             )}
                             <div className="d-flex justify-content-center mt-3">
@@ -233,10 +233,10 @@ const ProductDetailPage = () => {
                                     {isLoading.cart ? (
                                         <>
                                             <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                                            <span className="visually-hidden">Loading...</span>
+                                            <span className="visually-hidden">{t("Loading...")}</span>
                                         </>
                                     ) : (
-                                        'Add to cart'
+                                        t('Add to cart')
                                     )}
                                 </Button>
                                 <Button
@@ -247,10 +247,10 @@ const ProductDetailPage = () => {
                                     {isLoading.wishlist ? (
                                         <>
                                             <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                                            <span className="visually-hidden">Loading...</span>
+                                            <span className="visually-hidden">{t("Loading...")}</span>
                                         </>
                                     ) : (
-                                        'Add to wishlist'
+                                        t('Add to wishlist')
                                     )}
                                 </Button>
                             </div>
@@ -275,7 +275,7 @@ const ProductDetailPage = () => {
                                         height={40}
                                     />
                                     <div className="ms-3">
-                                        <strong>You</strong>
+                                        <strong>{t("You")}</strong>
                                         <p>{userComment.content}</p>
                                     </div>
                                 </div>
@@ -285,9 +285,7 @@ const ProductDetailPage = () => {
                                         size="sm"
                                         className="me-2"
                                         onClick={() => setEditing(true)}
-                                    >
-                                        Edit
-                                    </Button>
+                                    >{t("Edit")}</Button>
                                     <Button
                                         variant="outline-danger"
                                         size="sm"
@@ -302,11 +300,9 @@ const ProductDetailPage = () => {
                                                     role="status"
                                                     aria-hidden="true"
                                                     className="me-2"
-                                                />
-                                                Deleting...
-                                            </>
+                                                />{t("Deleting...")}</>
                                         ) : (
-                                            'Delete'
+                                            t('Delete')
                                         )}
                                     </Button>
                                 </div>
@@ -319,7 +315,7 @@ const ProductDetailPage = () => {
                                 value={commentContent}
                                 onChange={(e) => setCommentContent(e.target.value)}
                                 rows={4}
-                                placeholder="Write a comment..."
+                                placeholder={t("Write a comment...")}
                                 required
                             />
                             <Button variant="primary" type="submit" className="mt-3">
@@ -333,10 +329,10 @@ const ProductDetailPage = () => {
                                             aria-hidden="true"
                                             className="me-2"
                                         />
-                                        {editing ? 'Updating...' : 'Posting...'}
+                                        {editing ? t("Updating...") : t("Posting...")}
                                     </>
                                 ) : (
-                                    editing ? 'Update Comment' : 'Post Comment'
+                                    editing ? t("Update Comment") : t("Post Comment")
                                 )}
                             </Button>
                         </Form>
@@ -345,9 +341,9 @@ const ProductDetailPage = () => {
             )}
 
             <div className="mt-5 mb-5">
-                <h4 className="mb-3">Comments ({comments.length})</h4>
+                <h4 className="mb-3">{t("Comments (")}{comments.length})</h4>
                 {comments.length === 0 ? (
-                    <p>No comments yet.</p>
+                    <p>{t("No comments yet.")}</p>
                 ) : (
                     comments.map((comment) => (
                         <Card key={comment.commentId} className="mb-3">

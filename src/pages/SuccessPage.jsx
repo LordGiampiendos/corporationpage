@@ -5,22 +5,23 @@ import { Alert, Button, Container, Spinner } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 
+import { t } from '../i18n';
 const messageForStatus = (status) => {
   switch (status) {
     case 409:
-      return { message: 'This order has already been paid.', success: true };
+      return { message: t("This order has already been paid."), success: true };
     case 403:
-      return { message: 'This order does not belong to your account.', success: false };
+      return { message: t("This order does not belong to your account."), success: false };
     case 400:
-      return { message: 'The payment amount does not match the order. No money was charged.', success: false };
+      return { message: t("The payment amount does not match the order. No money was charged."), success: false };
     case 402:
-      return { message: 'The payment was not approved by PayPal.', success: false };
+      return { message: t("The payment was not approved by PayPal."), success: false };
     case 404:
-      return { message: 'Order not found.', success: false };
+      return { message: t("Order not found."), success: false };
     case 401:
-      return { message: 'Session expired. Please log in again.', success: false };
+      return { message: t("Session expired. Please log in again."), success: false };
     default:
-      return { message: 'Error during payment execution.', success: false };
+      return { message: t("Error during payment execution."), success: false };
   }
 };
 
@@ -38,7 +39,7 @@ const SuccessPage = () => {
     const payerId = query.get('PayerID');
 
     if (!paymentId || !payerId) {
-      setPaymentStatus({ message: 'No payment found.', success: false });
+      setPaymentStatus({ message: t("No payment found."), success: false });
       setIsLoading(false);
       return;
     }
@@ -56,7 +57,7 @@ const SuccessPage = () => {
         },
       })
       .then(() => {
-        setPaymentStatus({ message: 'Payment completed successfully!', success: true });
+        setPaymentStatus({ message: t("Payment completed successfully!"), success: true });
       })
       .catch((error) => {
         setPaymentStatus(messageForStatus(error.response?.status));
@@ -91,11 +92,11 @@ const SuccessPage = () => {
           ) : (
             <FaTimesCircle style={{ marginRight: "10px" }} />
           )}
-          {isLoading ? 'Processing...' : paymentStatus?.success ? 'Success' : 'Failed'}
+          {isLoading ? t("Processing...") : paymentStatus?.success ? t("Success") : t("Failed")}
         </h1>
 
         <Alert variant={paymentStatus?.success ? 'success' : 'danger'} className="shadow-lg mb-4">
-          {isLoading ? 'Payment is being processed...' : paymentStatus?.message || 'Payment processing...'}
+          {isLoading ? t("Payment is being processed...") : paymentStatus?.message || t("Payment processing...")}
         </Alert>
 
         <Button
@@ -110,9 +111,7 @@ const SuccessPage = () => {
             padding: '12px',
           }}
           className="mt-3"
-        >
-          Go to Orders
-        </Button>
+        >{t("Go to Orders")}</Button>
       </div>
     </Container>
   );

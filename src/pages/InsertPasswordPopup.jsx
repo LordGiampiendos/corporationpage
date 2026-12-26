@@ -2,6 +2,7 @@ import api from '../api/axios';
 import React, { useState } from 'react';
 import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 
+import { t } from '../i18n';
 const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
   const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -10,7 +11,7 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
   const handleSubmit = () => {
     setError('');
     if (!newPassword) {
-      setError('Please enter a password.');
+      setError(t("Please enter a password."));
       return;
     }
 
@@ -28,7 +29,7 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
       })
       .catch(() => {
         setLoading(false);
-        setError('Error while inserting the password.');
+        setError(t("Error while inserting the password."));
       });
   };
 
@@ -41,16 +42,16 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
       keyboard={!loading}
     >
       <Modal.Header closeButton={!loading}>
-        <Modal.Title>Enter Password</Modal.Title>
+        <Modal.Title>{t("Enter Password")}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {error && <Alert variant="danger">{error}</Alert>}
         <Form>
           <Form.Group controlId="formNewPassword" className="mb-3">
-            <Form.Label>New Password</Form.Label>
+            <Form.Label>{t("New Password")}</Form.Label>
             <Form.Control
               type="password"
-              placeholder="Enter the new password"
+              placeholder={t("Enter the new password")}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               disabled={loading}
@@ -61,9 +62,7 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
         </Form>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose} disabled={loading}>
-          Cancel
-        </Button>
+        <Button variant="secondary" onClick={handleClose} disabled={loading}>{t("Cancel")}</Button>
         <Button
           variant="primary"
           onClick={handleSubmit}
@@ -72,10 +71,10 @@ const InsertPasswordPopup = ({ show, handleClose, authToken }) => {
           {loading ? (
             <>
               <Spinner animation="border" size="sm" />
-              <span className="ms-2">Saving...</span>
+              <span className="ms-2">{t("Saving...")}</span>
             </>
           ) : (
-            'Save Changes'
+            t('Save Changes')
           )}
         </Button>
       </Modal.Footer>

@@ -3,6 +3,7 @@ import { Container, Card, Row, Col, Image, Button, Spinner } from 'react-bootstr
 import api from '../api/axios';
 import { FaLaptop, FaShoppingCart, FaBullhorn } from 'react-icons/fa';
 
+import { t, currentLocale } from '../i18n';
 const HomePage = () => {
     const [comments, setComments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -28,7 +29,7 @@ const HomePage = () => {
             <Container className="mt-4">
                 <div className="loader">
                     <Spinner animation="border" variant="primary" />
-                    <span className="ms-2">Loading...</span>
+                    <span className="ms-2">{t("Loading...")}</span>
                 </div>
             </Container>
         );
@@ -41,37 +42,29 @@ const HomePage = () => {
                 style={{ background: 'rgba(169, 169, 169, 0.5)' }}
                 className="text-center py-5 mb-5 rounded-lg shadow-lg"
             >
-                <h1 className="display-4 mb-4 text-secondary font-weight-bold" style={{ lineHeight: '1.2' }}>
-                    We Create Your Professional Website
-                </h1>
+                <h1 className="display-4 mb-4 text-secondary font-weight-bold" style={{ lineHeight: '1.2' }}>{t("We Create Your Professional Website")}</h1>
                 <p
                     className="lead mb-4 text-darkslategray glowing-text"
                     style={{ fontSize: '1.2rem', fontWeight: '300' }}
-                >
-                    Tailored digital solutions to grow your business online.
-                </p>
+                >{t("Tailored digital solutions to grow your business online.")}</p>
                 <Button
                     href="#services"
                     variant="light"
                     size="lg"
                     className="shadow-lg rounded-pill px-4 py-2"
                     style={{ textTransform: 'uppercase', fontWeight: '600' }}
-                >
-                    Discover Our Services
-                </Button>
+                >{t("Discover Our Services")}</Button>
             </Container>
 
             <Container id="services" className="mb-5">
-                <h2 className="mb-5 text-center display-4 text-secondary">Our Services</h2>
+                <h2 className="mb-5 text-center display-4 text-secondary">{t("Our Services")}</h2>
                 <Row className="d-flex justify-content-center">
                     <Col md={4} className="mb-4">
                         <Card className="h-100 shadow-lg border-0 rounded-lg transition-all" style={{ backgroundColor: 'rgba(169, 169, 169, 0.1)' }}>
                             <Card.Body className="p-5 text-center">
                                 <FaLaptop size={60} className="mb-4 text-secondary" />
-                                <Card.Title className="h4 text-dark">Professional Websites</Card.Title>
-                                <Card.Text className="text-muted">
-                                    Modern and responsive design to increase your online visibility.
-                                </Card.Text>
+                                <Card.Title className="h4 text-dark">{t("Professional Websites")}</Card.Title>
+                                <Card.Text className="text-muted">{t("Modern and responsive design to increase your online visibility.")}</Card.Text>
                             </Card.Body>
                         </Card>
                     </Col>
@@ -79,10 +72,8 @@ const HomePage = () => {
                         <Card className="h-100 shadow-lg border-0 rounded-lg transition-all" style={{ backgroundColor: 'rgba(169, 169, 169, 0.1)' }}>
                             <Card.Body className="p-5 text-center">
                                 <FaShoppingCart size={60} className="mb-4 text-secondary" />
-                                <Card.Title className="h4 text-dark">E-commerce</Card.Title>
-                                <Card.Text className="text-muted">
-                                    Sell your products online with easy-to-use and secure platforms.
-                                </Card.Text>
+                                <Card.Title className="h4 text-dark">{t("E-commerce")}</Card.Title>
+                                <Card.Text className="text-muted">{t("Sell your products online with easy-to-use and secure platforms.")}</Card.Text>
                             </Card.Body>
                         </Card>
                     </Col>
@@ -90,10 +81,8 @@ const HomePage = () => {
                         <Card className="h-100 shadow-lg border-0 rounded-lg transition-all" style={{ backgroundColor: 'rgba(169, 169, 169, 0.1)' }}>
                             <Card.Body className="p-5 text-center">
                                 <FaBullhorn size={60} className="mb-4 text-secondary" />
-                                <Card.Title className="h4 text-dark">SEO & Digital Marketing</Card.Title>
-                                <Card.Text className="text-muted">
-                                    Personalized strategies to improve ranking and reach new customers.
-                                </Card.Text>
+                                <Card.Title className="h4 text-dark">{t("SEO & Digital Marketing")}</Card.Title>
+                                <Card.Text className="text-muted">{t("Personalized strategies to improve ranking and reach new customers.")}</Card.Text>
                             </Card.Body>
                         </Card>
                     </Col>
@@ -101,16 +90,16 @@ const HomePage = () => {
             </Container>
 
             <Container className="mb-5">
-                <h2 className="mb-5 text-center display-4 text-secondary">Download Our Android App</h2>
+                <h2 className="mb-5 text-center display-4 text-secondary">{t("Download Our Android App")}</h2>
                 <Row className="d-flex justify-content-center">
                     <Col md={4} className="mb-4">
                         <Card className="h-100 shadow-lg border-0 rounded-lg transition-all">
                             <Card.Body className="p-5 text-center">
                                 <Card.Img variant="top" src="corporationapp_qrcode.png" />
-                                <Card.Title className="h4 text-dark">Scan to download now!</Card.Title>
-                                <Card.Text className="text-muted">
-                                Scan the QR code below to download our app and start using our services on the go!
-                                </Card.Text>
+                                <Card.Title className="h4 text-dark">{t("Scan to download now!")}</Card.Title>
+                                <Card.Text className="text-muted">{t(
+                                    "Scan the QR code below to download our app and start using our services on the go!"
+                                )}</Card.Text>
                             </Card.Body>
                         </Card>
                     </Col>
@@ -118,7 +107,7 @@ const HomePage = () => {
             </Container>
 
             <Container className="mb-5">
-                <h2 className="mb-5 text-center display-4 text-secondary">What Our Clients Say</h2>
+                <h2 className="mb-5 text-center display-4 text-secondary">{t("What Our Clients Say")}</h2>
                 <Row>
                     {comments.length > 0 ? comments.map(comment => (
                         <Col md={6} lg={4} key={comment.commentId}>
@@ -131,7 +120,9 @@ const HomePage = () => {
                                             width={50}
                                             height={50}
                                             className="me-3"
-                                            alt={`${comment.username}'s avatar`}
+                                            alt={t("{{username}}'s avatar", {
+                                                username: comment.username
+                                            })}
                                         />
                                         <div>
                                             <strong>{comment.firstName} {comment.lastName}</strong><br />
@@ -141,16 +132,16 @@ const HomePage = () => {
                                     <Card.Text>{comment.content}</Card.Text>
                                 </Card.Body>
                                 <Card.Footer className="text-muted">
-                                    <small>{new Date(comment.createdAt).toLocaleDateString()}</small><br />
-                                    <em>Product: {comment.productName}</em><br />
+                                    <small>{new Date(comment.createdAt).toLocaleDateString(currentLocale())}</small><br />
+                                    <em>{t("Product:")} {comment.productName}</em><br />
                                     {comment.demoUrl && (
-                                        <a href={comment.demoUrl} target="_blank" rel="noopener noreferrer">Demo</a>
+                                        <a href={comment.demoUrl} target="_blank" rel="noopener noreferrer">{t("Demo")}</a>
                                     )}
                                 </Card.Footer>
                             </Card>
                         </Col>
                     )) : (
-                        <p className="text-center">No comments available.</p>
+                        <p className="text-center">{t("No comments available.")}</p>
                     )}
                 </Row>
             </Container>

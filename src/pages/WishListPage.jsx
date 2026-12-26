@@ -3,6 +3,8 @@ import api from '../api/axios';
 import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
+import { t } from '../i18n';
+import { localizeItems } from '../productText';
 const WishlistPage = () => {
     const [wishlist, setWishlist] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -18,11 +20,11 @@ const WishlistPage = () => {
                 headers: { Authorization: `Bearer ${authToken}` }
             })
                 .then(response => {
-                    setWishlist(response.data);
+                    localizeItems(response.data).then(setWishlist);
                     setLoading(false);
                 });
         } catch (err) {
-            setError('Error loading wishlist');
+            setError(t("Error loading wishlist"));
             setLoading(false);
         }
     }, [authToken]);
@@ -46,7 +48,7 @@ const WishlistPage = () => {
                 src={demoUrl}
                 width="100%"
                 height="100%"
-                title="Product Demo"
+                title={t("Product Demo")}
                 style={{ objectFit: 'cover', height: '180px' }}
             />
         );
@@ -68,7 +70,7 @@ const WishlistPage = () => {
             setWishlist(prev => prev.filter(item => item.id !== productId));
             setIsLoading(prev => ({ ...prev, remove: null }));
         } catch (err) {
-            setError('Error removing item');
+            setError(t("Error removing item"));
             setIsLoading(prev => ({ ...prev, remove: null }));
         }
     };
@@ -81,12 +83,12 @@ const WishlistPage = () => {
                 { headers: { Authorization: `Bearer ${authToken}` } }
             )
                 .then(() => {
-                    setSuccessMessage('Product added to cart!');
+                    setSuccessMessage(t("Product added to cart!"));
                     setError('');
                     setIsLoading(prev => ({ ...prev, cart: null }));
                 })
                 .catch(() => {
-                    setError('Error adding product!');
+                    setError(t("Error adding product!"));
                     setSuccessMessage('');
                     setIsLoading(prev => ({ ...prev, cart: null }));
                 });
@@ -96,10 +98,10 @@ const WishlistPage = () => {
 
             if (productIndex === -1) {
                 cart.push({ productId, name: name, price: price, quantity: 1 });
-                setSuccessMessage('Product added to cart!');
+                setSuccessMessage(t("Product added to cart!"));
             } else {
                 cart[productIndex].quantity += 1;
-                setSuccessMessage('Product quantity updated in the cart!');
+                setSuccessMessage(t("Product quantity updated in the cart!"));
             }
 
             localStorage.setItem('cart', JSON.stringify(cart));
@@ -113,7 +115,7 @@ const WishlistPage = () => {
             <Container className="mt-4">
                 <div className="loader">
                     <Spinner animation="border" variant="primary" />
-                    <span className="ms-2">Loading...</span>
+                    <span className="ms-2">{t("Loading...")}</span>
                 </div>
             </Container>
         );
@@ -121,13 +123,13 @@ const WishlistPage = () => {
 
     return (
         <Container className="my-5">
-            <h2 className="mb-5 text-center">🎁 Wishlist</h2>
+            <h2 className="mb-5 text-center">{t("🎁 Wishlist")}</h2>
 
             {error && <Alert variant="danger">{error}</Alert>}
             {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
             {wishlist.length === 0 ? (
-                <Alert variant="info" className="text-center">Your wishlist is empty.</Alert>
+                <Alert variant="info" className="text-center">{t("Your wishlist is empty.")}</Alert>
             ) : (
                 <Row xs={1} sm={2} md={3} lg={4} className="g-4">
                     {wishlist.map(item => (
@@ -137,7 +139,7 @@ const WishlistPage = () => {
                                     <ProductIframe key={item.id} demoUrl={item.demoUrl} />
                                 ) : (
                                     <div style={{ height: '180px', backgroundColor: '#f0f0f0' }} className="d-flex align-items-center justify-content-center">
-                                        <span className="text-muted">No image</span>
+                                        <span className="text-muted">{t("No image")}</span>
                                     </div>
                                 )}
                                 <Card.Body className="d-flex flex-column">
@@ -154,10 +156,10 @@ const WishlistPage = () => {
                                             {isLoading.cart === item.id ? (
                                                 <>
                                                     <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                                                    <span className="visually-hidden">Loading...</span>
+                                                    <span className="visually-hidden">{t("Loading...")}</span>
                                                 </>
                                             ) : (
-                                                '🛒 Add to Cart'
+                                                t("🛒 Add to Cart")
                                             )}
                                         </Button>
                                         <Button
@@ -167,10 +169,10 @@ const WishlistPage = () => {
                                             {isLoading.remove === item.id ? (
                                                 <>
                                                     <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                                                    <span className="visually-hidden">Loading...</span>
+                                                    <span className="visually-hidden">{t("Loading...")}</span>
                                                 </>
                                             ) : (
-                                                '❌ Remove'
+                                                t("❌ Remove")
                                             )}
                                         </Button>
                                     </div>

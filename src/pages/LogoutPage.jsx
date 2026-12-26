@@ -3,6 +3,7 @@ import { Container, Alert, Spinner, Card } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
+import { t } from '../i18n';
 const LogoutPage = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -30,10 +31,8 @@ const LogoutPage = () => {
         }}
       >
         <Spinner className="my-3" animation="border" role="status" size="sm" />
-        <Alert variant="info">
-          Logging out...
-        </Alert>
-        <p>You will be redirected shortly.</p>
+        <Alert variant="info">{t("Logging out...")}</Alert>
+        <p>{t("You will be redirected shortly.")}</p>
       </Card>
     </Container>
   );

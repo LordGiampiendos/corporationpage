@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Button, Form, Spinner, Alert } from 'react-bootstrap';
 import api from '../api/axios';
 
+import { t } from '../i18n';
 const EditPasswordPopup = ({ show, handleClose, authToken }) => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -11,7 +12,7 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
   const handleSubmit = () => {
     setError('');
     if (!currentPassword || !newPassword) {
-      setError('Please fill in both fields.');
+      setError(t("Please fill in both fields."));
       return;
     }
 
@@ -31,7 +32,7 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
       })
       .catch(error => {
         setLoading(false);
-        setError(error.response?.data || 'Error updating password.');
+        setError(error.response?.data || t("Error updating password."));
       });
   };
 
@@ -44,16 +45,16 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
       keyboard={!loading}
     >
       <Modal.Header closeButton={!loading}>
-        <Modal.Title>Edit Password</Modal.Title>
+        <Modal.Title>{t("Edit Password")}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {error && <Alert variant="danger">{error}</Alert>}
         <Form>
           <Form.Group controlId="formCurrentPassword" className="mb-3">
-            <Form.Label>Current Password</Form.Label>
+            <Form.Label>{t("Current Password")}</Form.Label>
             <Form.Control
               type="password"
-              placeholder="Enter current password"
+              placeholder={t("Enter current password")}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               disabled={loading}
@@ -62,10 +63,10 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
           </Form.Group>
 
           <Form.Group controlId="formNewPassword" className="mb-3">
-            <Form.Label>New Password</Form.Label>
+            <Form.Label>{t("New Password")}</Form.Label>
             <Form.Control
               type="password"
-              placeholder="Enter new password"
+              placeholder={t("Enter new password")}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               disabled={loading}
@@ -75,9 +76,7 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
         </Form>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose} disabled={loading}>
-          Cancel
-        </Button>
+        <Button variant="secondary" onClick={handleClose} disabled={loading}>{t("Cancel")}</Button>
         <Button
           variant="primary"
           onClick={handleSubmit}
@@ -86,10 +85,10 @@ const EditPasswordPopup = ({ show, handleClose, authToken }) => {
           {loading ? (
             <>
               <Spinner animation="border" size="sm" role="status" aria-hidden="true" />
-              <span className="ms-2">Loading...</span>
+              <span className="ms-2">{t("Loading...")}</span>
             </>
           ) : (
-            'Save Changes'
+            t('Save Changes')
           )}
         </Button>
       </Modal.Footer>

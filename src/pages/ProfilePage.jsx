@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { downloadMyData } from '../legal/downloadMyData';
 
+import { t } from '../i18n';
 const GOOGLE_CLIENT_ID = '608372132439-b6gpetv4i83u76qe3rho3u4t4dfmog24.apps.googleusercontent.com';
 import { useAuth } from '../contexts/AuthContext';
 import EditEmailPopup from './EditEmailPopup';
@@ -74,7 +75,7 @@ const ProfilePage = () => {
         setShowModal1(true);
       })
       .catch(() => {
-        setErrorOtp('Error retrieving QR Code');
+        setErrorOtp(t("Error retrieving QR Code"));
         setLoadingOtp(false);
       });
   };
@@ -92,7 +93,7 @@ const ProfilePage = () => {
         setIsLoadingR(false);
       })
       .catch((err) => {
-        setDeleteError(err.response?.status === 401 ? 'Wrong password or Google account.' : 'Error deleting profile...');
+        setDeleteError(err.response?.status === 401 ? t("Wrong password or Google account.") : t("Error deleting profile..."));
         setIsLoadingR(false);
       });
   };
@@ -103,7 +104,7 @@ const ProfilePage = () => {
     try {
       await downloadMyData(api, "https://servercorporation.pagekite.me/api/users/export-data");
     } catch {
-      setError('Error downloading your data.');
+      setError(t("Error downloading your data."));
     } finally {
       setExporting(false);
     }
@@ -112,7 +113,7 @@ const ProfilePage = () => {
   const verifyMFA = () => {
     setErrorOtp(null);
     if (!mfaCode.trim()) {
-      setError('Please enter an MFA code');
+      setError(t("Please enter an MFA code"));
       return;
     }
     setIsLoadingOtp(true);
@@ -126,12 +127,12 @@ const ProfilePage = () => {
           setErrorOtp(null);
           window.location.reload();
         } else {
-          setErrorOtp('Invalid code');
+          setErrorOtp(t("Invalid code"));
         }
         setIsLoadingOtp(false);
       })
       .catch(error => {
-        setErrorOtp(error.response?.data || 'Invalid code.');
+        setErrorOtp(error.response?.data || t("Invalid code."));
         setIsLoadingOtp(false);
       });
   };
@@ -165,25 +166,25 @@ const ProfilePage = () => {
   };
 
   const renderMfaStatus = (enabled) => (
-    enabled ? <Badge bg="success"><FaCheckCircle /> Enabled</Badge> : <Badge bg="secondary"><FaTimesCircle /> Disabled</Badge>
+    enabled ? <Badge bg="success"><FaCheckCircle /> {t("Enabled")}</Badge> : <Badge bg="secondary"><FaTimesCircle /> {t("Disabled")}</Badge>
   );
 
   return (
     <>
       {user ? (
         <Container className="mt-5 mb-5">
-          <h2 className="mb-5">User Details</h2>
+          <h2 className="mb-5">{t("User Details")}</h2>
           {error && <Alert variant="danger" onClose={() => setError(null)} dismissible>{error}</Alert>}
 
           <Card className="mb-4 shadow-sm">
             <Card.Header className="bg-primary text-white d-flex justify-content-between align-items-center">
-              <h5 className="mb-0">User Details</h5>
+              <h5 className="mb-0">{t("User Details")}</h5>
             </Card.Header>
             <Card.Body>
               <ListGroup variant="flush">
                 <ListGroup.Item>
                   <Row className='align-items-center mb-4'>
-                    <Col md={5}><strong>Profile Image:</strong></Col>
+                    <Col md={5}><strong>{t("Profile Image:")}</strong></Col>
                     <Col>
                       <Image
                         className='mt-3'
@@ -191,54 +192,52 @@ const ProfilePage = () => {
                         roundedCircle
                         width={120}
                         height={120}
-                        alt="Profile Image"
+                        alt={t("Profile Image")}
                       />
                     </Col>
                     <Col>
                       <Button className='float-end' variant="outline-secondary" size="sm" onClick={handleShowEditProfile}>
-                        <FaEdit /> Edit Profile
-                      </Button>
+                        <FaEdit /> {t("Edit Profile")}</Button>
                     </Col>
                   </Row>
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <Row>
-                    <Col md={5}><strong>Username:</strong></Col>
+                    <Col md={5}><strong>{t("Username:")}</strong></Col>
                     <Col>{user.user.username}</Col>
                     <Col>
                       <Button className='float-end' variant="outline-danger" size="sm" onClick={() => setShowConfirmDelete(true)}>
-                        <FaEdit /> {isLoadingR ? <Spinner animation="border" size="sm" /> : 'Delete Profile'}
+                        <FaEdit /> {isLoadingR ? <Spinner animation="border" size="sm" /> : t('Delete Profile')}
                       </Button>
                     </Col>
                   </Row>
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <Row className='align-items-center'>
-                    <Col md={5}><strong>Email:</strong></Col>
+                    <Col md={5}><strong>{t("Email:")}</strong></Col>
                     <Col>{user.user.email}</Col>
                     <Col>
                       <Button className='float-end' variant="outline-primary" size="sm" onClick={handleShowEditEmail}>
-                        <FaEdit /> Edit Email
-                      </Button>
+                        <FaEdit /> {t("Edit Email")}</Button>
                     </Col>
                   </Row>
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <Row>
-                    <Col md={5}><strong>First Name:</strong></Col>
+                    <Col md={5}><strong>{t("First Name:")}</strong></Col>
                     <Col>{user.user.firstName}</Col>
                   </Row>
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <Row>
-                    <Col md={5}><strong>Last Name:</strong></Col>
+                    <Col md={5}><strong>{t("Last Name:")}</strong></Col>
                     <Col>{user.user.lastName}</Col>
                   </Row>
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <Row className='align-items-center'>
-                    <Col md={5}><strong>Phone Number:</strong></Col>
-                    <Col>{phoneNumber || <em>No number registered</em>}</Col>
+                    <Col md={5}><strong>{t("Phone Number:")}</strong></Col>
+                    <Col>{phoneNumber || <em>{t("No number registered")}</em>}</Col>
                   </Row>
                 </ListGroup.Item>
               </ListGroup>
@@ -247,49 +246,45 @@ const ProfilePage = () => {
 
           <Card className="shadow-sm">
             <Card.Header className="bg-secondary text-white">
-              <h5 className="mb-0">Security</h5>
+              <h5 className="mb-0">{t("Security")}</h5>
             </Card.Header>
             <Card.Body>
               <ListGroup variant="flush">
                 <ListGroup.Item className="d-flex justify-content-between align-items-center">
-                  <div><strong>Password</strong></div>
+                  <div><strong>{t("Password")}</strong></div>
                   {isPasswordSet ? (
-                    <Button variant="outline-primary" size="sm" onClick={handleShowEditPassword}>
-                      Edit Password
-                    </Button>
+                    <Button variant="outline-primary" size="sm" onClick={handleShowEditPassword}>{t("Edit Password")}</Button>
                   ) : (
-                    <Button variant="outline-success" size="sm" onClick={handleShowInsertPassword}>
-                      Insert Password
-                    </Button>
+                    <Button variant="outline-success" size="sm" onClick={handleShowInsertPassword}>{t("Insert Password")}</Button>
                   )}
                 </ListGroup.Item>
 
                 <ListGroup.Item className="d-flex justify-content-between align-items-center">
                   <div>
-                    <strong>Multi-Factor Authentication by app:  </strong> {renderMfaStatus(user.isMfaApp)}
+                    <strong>{t("Multi-Factor Authentication by app:")}  </strong> {renderMfaStatus(user.isMfaApp)}
                   </div>
                   {user.isMfaApp ? (
                     <Button variant="outline-danger" size="sm" disabled={loading} onClick={() => setShowConfirmDisableAppMfa(true)}>
-                      {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
+                      {loading ? <Spinner animation="border" size="sm" /> : t('Disable')}
                     </Button>
                   ) : (
                     <Button variant="outline-success" size="sm" disabled={loading} onClick={generateQRCode}>
-                      {loading ? <Spinner animation="border" size="sm" /> : 'Enable'}
+                      {loading ? <Spinner animation="border" size="sm" /> : t('Enable')}
                     </Button>
                   )}
                 </ListGroup.Item>
 
                 <ListGroup.Item className="d-flex justify-content-between align-items-center">
                   <div>
-                    <strong>Multi-Factor Authentication by email:  </strong> {renderMfaStatus(user.isMfaEmail)}
+                    <strong>{t("Multi-Factor Authentication by email:")}  </strong> {renderMfaStatus(user.isMfaEmail)}
                   </div>
                   {user.isMfaEmail ? (
                     <Button variant="outline-danger" size="sm" disabled={loading} onClick={() => setShowConfirmDisableEmailMfa(true)}>
-                      {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
+                      {loading ? <Spinner animation="border" size="sm" /> : t('Disable')}
                     </Button>
                   ) : (
                     <Button variant="outline-success" size="sm" disabled={loading} onClick={enableMFAemail}>
-                      {loading ? <Spinner animation="border" size="sm" /> : 'Enable'}
+                      {loading ? <Spinner animation="border" size="sm" /> : t('Enable')}
                     </Button>
                   )}
                 </ListGroup.Item>
@@ -304,7 +299,7 @@ const ProfilePage = () => {
 
           <Modal centered show={showModal1} onHide={() => setShowModal1(false)} size="md" >
             <Modal.Header closeButton>
-              <Modal.Title>Configure Multi-Factor Authentication</Modal.Title>
+              <Modal.Title>{t("Configure Multi-Factor Authentication")}</Modal.Title>
             </Modal.Header>
             <Modal.Body className='text-center'>
               {loadingOtp && !qrUrl ? (
@@ -313,68 +308,68 @@ const ProfilePage = () => {
                 </div>
               ) : qrUrl ? (
                 <>
-                  <p>Scan the QR Code with your authenticator app:</p>
+                  <p>{t("Scan the QR Code with your authenticator app:")}</p>
                   <div className="text-center mb-3">
                     <QRCodeCanvas value={qrUrl} size={200} />
                   </div>
                   <InputGroup className="mb-3">
                     <Form.Control type="text" value={secret || ''} readOnly />
-                    <Button style={{ height: '38px' }} variant={copied ? "success" : "outline-primary"} onClick={copiaInClipboard} disabled={copied} title="Copy secret code">
-                      <FaCopy /> {copied ? 'Copied!' : 'Copy'}
+                    <Button style={{ height: '38px' }} variant={copied ? "success" : "outline-primary"} onClick={copiaInClipboard} disabled={copied} title={t("Copy secret code")}>
+                      <FaCopy /> {copied ? t("Copied!") : t("Copy")}
                     </Button>
                   </InputGroup>
                   <Form.Group controlId="mfaCode" className="mb-3">
-                    <Form.Label>Enter the MFA code generated by the app</Form.Label>
+                    <Form.Label>{t("Enter the MFA code generated by the app")}</Form.Label>
                     <Form.Control
                       type="text"
                       value={mfaCode}
                       onChange={e => setMfaCode(e.target.value)}
-                      placeholder="MFA Code"
+                      placeholder={t("MFA Code")}
                       autoFocus
                       style={{ textAlign: "center" }}
                     />
                   </Form.Group>
                 </>
               ) : (
-                <Alert variant="warning">Error loading QR Code.</Alert>
+                <Alert variant="warning">{t("Error loading QR Code.")}</Alert>
               )}
               {errorOtp && <Alert variant="danger">{errorOtp}</Alert>}
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowModal1(false)}>
-                Cancel
-              </Button>
+              <Button variant="secondary" onClick={() => setShowModal1(false)}>{t("Cancel")}</Button>
               <Button variant="primary" onClick={verifyMFA} disabled={isLoadingOtp}>
-                {isLoadingOtp ? <Spinner animation="border" size="sm" /> : 'Verify Code'}
+                {isLoadingOtp ? <Spinner animation="border" size="sm" /> : t('Verify Code')}
               </Button>
             </Modal.Footer>
           </Modal>
 
           <Modal show={showConfirmDelete} onHide={() => setShowConfirmDelete(false)} centered>
             <Modal.Header closeButton>
-              <Modal.Title>Confirm Delete</Modal.Title>
+              <Modal.Title>{t("Confirm Delete")}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-              <p>Are you sure you want to <strong>delete your profile</strong>? This action is irreversible.</p>
-              <p className="small text-muted">Your profile, comments, cart and wishlist will be erased. Purchases are kept for tax purposes without a link to your account.</p>
+              <p>{t("Are you sure you want to")} <strong>{t("delete your profile")}</strong>{t("? This action is irreversible.")}</p>
+              <p className="small text-muted">{t(
+                "Your profile, comments, cart and wishlist will be erased. Purchases are kept for tax purposes without a link to your account."
+              )}</p>
               {deleteError && <Alert variant="danger" className="py-2 small">{deleteError}</Alert>}
               {isPasswordSet ? (
-                <Form.Control type="password" placeholder="Confirm with your password" value={deletePassword}
+                <Form.Control type="password" placeholder={t("Confirm with your password")} value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)} autoComplete="current-password" />
               ) : (
                 <div className="d-flex flex-column align-items-center gap-2">
-                  <span className="small">Confirm with your Google account:</span>
+                  <span className="small">{t("Confirm with your Google account:")}</span>
                   <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                    <GoogleLogin onSuccess={(res) => handleDeleteProfile({ tokenId: res.credential })} onError={() => setDeleteError('Google confirmation failed')} />
+                    <GoogleLogin onSuccess={(res) => handleDeleteProfile({ tokenId: res.credential })} onError={() => setDeleteError(t("Google confirmation failed"))} />
                   </GoogleOAuthProvider>
                 </div>
               )}
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowConfirmDelete(false)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => setShowConfirmDelete(false)}>{t("Cancel")}</Button>
               {isPasswordSet && (
                 <Button variant="danger" onClick={() => handleDeleteProfile({ password: deletePassword })} disabled={isLoadingR || !deletePassword}>
-                  {isLoadingR ? <Spinner animation="border" size="sm" /> : 'Delete'}
+                  {isLoadingR ? <Spinner animation="border" size="sm" /> : t('Delete')}
                 </Button>
               )}
             </Modal.Footer>
@@ -382,45 +377,44 @@ const ProfilePage = () => {
 
           <Modal show={showConfirmDisableAppMfa} onHide={() => setShowConfirmDisableAppMfa(false)} centered>
             <Modal.Header closeButton>
-              <Modal.Title>Disable MFA (App)</Modal.Title>
+              <Modal.Title>{t("Disable MFA (App)")}</Modal.Title>
             </Modal.Header>
-            <Modal.Body>
-              Are you sure you want to <strong>disable MFA by authenticator app</strong>?
+            <Modal.Body>{t("Are you sure you want to")} <strong>{t("disable MFA by authenticator app")}</strong>?
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowConfirmDisableAppMfa(false)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => setShowConfirmDisableAppMfa(false)}>{t("Cancel")}</Button>
               <Button variant="danger" onClick={() => { disableMFAapp(); setShowConfirmDisableAppMfa(false); }} disabled={loading}>
-                {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
+                {loading ? <Spinner animation="border" size="sm" /> : t('Disable')}
               </Button>
             </Modal.Footer>
           </Modal>
 
           <Card className="shadow-sm mt-4">
             <Card.Header className="bg-secondary text-white">
-              <h5 className="mb-0">Your data</h5>
+              <h5 className="mb-0">{t("Your data")}</h5>
             </Card.Header>
             <Card.Body className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <div className="small">
-                Download a copy of your profile, purchases, comments and consents (JSON file).<br />
-                <Link to="/privacy">Privacy policy</Link> · <Link to="/cookie">Cookie policy</Link>
+              <div className="small">{t(
+                "Download a copy of your profile, purchases, comments and consents (JSON file)."
+              )}<br />
+                <Link to="/privacy">{t("Privacy policy")}</Link> · <Link to="/cookie">{t("Cookie policy")}</Link>
               </div>
               <Button variant="outline-primary" size="sm" onClick={handleExportData} disabled={exporting}>
-                {exporting ? <Spinner animation="border" size="sm" /> : 'Download my data'}
+                {exporting ? <Spinner animation="border" size="sm" /> : t('Download my data')}
               </Button>
             </Card.Body>
           </Card>
 
           <Modal show={showConfirmDisableEmailMfa} onHide={() => setShowConfirmDisableEmailMfa(false)} centered>
             <Modal.Header closeButton>
-              <Modal.Title>Disable MFA (Email)</Modal.Title>
+              <Modal.Title>{t("Disable MFA (Email)")}</Modal.Title>
             </Modal.Header>
-            <Modal.Body>
-              Are you sure you want to <strong>disable MFA via email</strong>?
+            <Modal.Body>{t("Are you sure you want to")} <strong>{t("disable MFA via email")}</strong>?
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowConfirmDisableEmailMfa(false)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => setShowConfirmDisableEmailMfa(false)}>{t("Cancel")}</Button>
               <Button variant="danger" onClick={() => { disableMFAemail(); setShowConfirmDisableEmailMfa(false); }} disabled={loading}>
-                {loading ? <Spinner animation="border" size="sm" /> : 'Disable'}
+                {loading ? <Spinner animation="border" size="sm" /> : t('Disable')}
               </Button>
             </Modal.Footer>
           </Modal>
@@ -429,7 +423,7 @@ const ProfilePage = () => {
         <Container className="mt-4">
           <div className="loader">
             <Spinner animation="border" variant="primary" />
-            <span className="ms-2">Loading...</span>
+            <span className="ms-2">{t("Loading...")}</span>
           </div>
         </Container>
       )}

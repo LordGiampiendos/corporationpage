@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { t } from '../i18n';
 
 // Istanza axios centralizzata.
 // - Request interceptor: allega il Bearer token (se presente) a ogni chiamata,
@@ -43,6 +44,12 @@ const PUBLIC_ROUTES = [
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // i messaggi del server sono in inglese: li traduce nella lingua scelta (se la frase è nei file di traduzione)
+    if (error.response && typeof error.response.data === 'string' && !/^https?:/.test(error.response.data)) {
+      error.response.data = t(error.response.data);
+    } else if (error.response?.data && typeof error.response.data.message === 'string') {
+      error.response.data.message = t(error.response.data.message);
+    }
     const status = error.response?.status;
     const url = error.config?.url || '';
     const isAuthFlow = AUTH_PATHS.some((p) => url.includes(p));

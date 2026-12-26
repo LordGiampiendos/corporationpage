@@ -4,6 +4,7 @@ import { Container, Row, Col, Button, Alert, Spinner } from 'react-bootstrap';
 import api from '../api/axios';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 
+import { t } from '../i18n';
 const EmailVerification = () => {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
@@ -29,7 +30,7 @@ const EmailVerification = () => {
         if (token) {
             verifyEmail();
         } else {
-            setError('Missing token.');
+            setError(t("Missing token."));
             setLoading(false);
         }
     }, [token]);
@@ -46,22 +47,19 @@ const EmailVerification = () => {
                         {loading ? (
                             <div className="text-center">
                                 <Spinner animation="border" variant="primary" />
-                                <p className="mt-3">Verifying...</p>
+                                <p className="mt-3">{t("Verifying...")}</p>
                             </div>
                         ) : error ? (
                             <Alert variant="danger" className="d-flex align-items-center">
                                 <FaTimesCircle className="mr-2" style={{ color: '#e74c3c' }} />
-                                <strong>Error:</strong> {error}
+                                <strong>{t("Error:")}</strong> {error}
                             </Alert>
                         ) : success ? (
                             <Alert variant="success" className="d-flex align-items-center">
                                 <FaCheckCircle className="mr-2" style={{ color: '#2ecc71' }} />
-                                <strong>Success!</strong> Your email has been successfully verified.
-                            </Alert>
+                                <strong>{t("Success!")}</strong> {t("Your email has been successfully verified.")}</Alert>
                         ) : (
-                            <Alert variant="warning">
-                                An error occurred. Please try again later.
-                            </Alert>
+                            <Alert variant="warning">{t("An error occurred. Please try again later.")}</Alert>
                         )}
 
                         {success && (
@@ -69,9 +67,7 @@ const EmailVerification = () => {
                                 variant="primary" 
                                 onClick={handleRedirect} 
                                 className="w-100 mt-4 py-2" 
-                                style={{ fontSize: '1.2rem', borderRadius: '50px' }}>
-                                Login now
-                            </Button>
+                                style={{ fontSize: '1.2rem', borderRadius: '50px' }}>{t("Login now")}</Button>
                         )}
                     </div>
                 </Col>
