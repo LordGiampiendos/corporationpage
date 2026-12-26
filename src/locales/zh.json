@@ -361,5 +361,7 @@
   "We sent a confirmation link to the new email. The change will be applied after you click it.": "我们已向新邮箱发送确认链接,点击后更改才会生效。",
   "You are not allowed to modify this purchase.": "您无权修改此购买。",
   "You can comment only on products you have paid for.": "您只能评论已付款的商品。",
-  "You do not have permission to access the photo library": "您没有访问相册的权限"
+  "You do not have permission to access the photo library": "您没有访问相册的权限",
+  "Or confirm with your Google account:": "或使用您的 Google 账户确认:",
+  "Or confirm with your Google account": "或使用您的 Google 账户确认"
 }

@@ -361,5 +361,7 @@
   "We sent a confirmation link to the new email. The change will be applied after you click it.": "Мы отправили ссылку для подтверждения на новый email. Изменение вступит в силу после перехода по ней.",
   "You are not allowed to modify this purchase.": "Вы не можете изменить эту покупку.",
   "You can comment only on products you have paid for.": "Комментировать можно только оплаченные товары.",
-  "You do not have permission to access the photo library": "Нет доступа к фотогалерее"
+  "You do not have permission to access the photo library": "Нет доступа к фотогалерее",
+  "Or confirm with your Google account:": "Или подтвердите через аккаунт Google:",
+  "Or confirm with your Google account": "Или подтвердите через аккаунт Google"
 }

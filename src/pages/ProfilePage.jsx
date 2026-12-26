@@ -58,7 +58,8 @@ const ProfilePage = () => {
   useEffect(() => {
     if (user) {
       setPhoneNumber(user?.user?.phoneNumber || '');
-      setIsPasswordSet(user?.user?.provider === 'LOCAL');
+      // hasPassword arriva dal server; provider e allo stesso livello di user (non dentro user.user)
+      setIsPasswordSet(user?.hasPassword ?? user?.provider === 'LOCAL');
     }
   }, [user]);
 
@@ -353,12 +354,13 @@ const ProfilePage = () => {
                 "Your profile, comments, cart and wishlist will be erased. Purchases are kept for tax purposes without a link to your account."
               )}</p>
               {deleteError && <Alert variant="danger" className="py-2 small">{deleteError}</Alert>}
-              {isPasswordSet ? (
+              {isPasswordSet && (
                 <Form.Control type="password" placeholder={t("Confirm with your password")} value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)} autoComplete="current-password" />
-              ) : (
-                <div className="d-flex flex-column align-items-center gap-2">
-                  <span className="small">{t("Confirm with your Google account:")}</span>
+              )}
+              {(
+                <div className="d-flex flex-column align-items-center gap-2 mt-3">
+                  <span className="small">{isPasswordSet ? t("Or confirm with your Google account:") : t("Confirm with your Google account:")}</span>
                   <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
                     <GoogleLogin onSuccess={(res) => handleDeleteProfile({ tokenId: res.credential })} onError={() => setDeleteError(t("Google confirmation failed"))} />
                   </GoogleOAuthProvider>

@@ -361,5 +361,7 @@
   "We sent a confirmation link to the new email. The change will be applied after you click it.": "Nous avons envoyé un lien de confirmation à la nouvelle adresse. La modification sera appliquée après que vous l'aurez ouvert.",
   "You are not allowed to modify this purchase.": "Vous n'êtes pas autorisé à modifier cet achat.",
   "You can comment only on products you have paid for.": "Vous ne pouvez commenter que les produits que vous avez payés.",
-  "You do not have permission to access the photo library": "Vous n'avez pas l'autorisation d'accéder aux photos"
+  "You do not have permission to access the photo library": "Vous n'avez pas l'autorisation d'accéder aux photos",
+  "Or confirm with your Google account:": "Ou confirmez avec votre compte Google :",
+  "Or confirm with your Google account": "Ou confirmez avec votre compte Google"
 }
